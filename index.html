@@ -326,6 +326,66 @@
       background-color: #ffffff;
     }
 
+    /* 批量导入页样式 */
+    .batch-item {
+      border: 3px solid #000000;
+      padding: 16px;
+      margin-bottom: 16px;
+      background-color: #ffffff;
+    }
+
+    .batch-row-top {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .batch-thumb {
+      width: 96px;
+      height: 96px;
+      object-fit: cover;
+      border: 2px solid #000000;
+      flex-shrink: 0;
+      filter: grayscale(100%) contrast(180%);
+      -webkit-filter: grayscale(100%) contrast(180%);
+    }
+
+    .batch-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .batch-filename {
+      font-size: 20px;
+      font-weight: bold;
+      word-break: break-all;
+      margin-bottom: 8px;
+    }
+
+    .batch-warning {
+      font-size: 20px;
+      font-weight: bold;
+      border: 2px solid #000000;
+      padding: 6px 10px;
+      margin-top: 8px;
+      display: inline-block;
+    }
+
+    select.batch-select {
+      width: 100%;
+      min-height: 60px;
+      font-size: 20px;
+      font-weight: bold;
+      font-family: inherit;
+      color: #000000;
+      background-color: #ffffff;
+      border: 3px solid #000000;
+      border-radius: 0;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
     .hidden {
       display: none !important;
     }
@@ -356,6 +416,7 @@
         <button id="btn-go-all">全部题目</button>
       </div>
       <button id="btn-go-records" class="btn-block">我的记录</button>
+      <button id="btn-go-batch" class="btn-block">批量导入素材</button>
 
       <div class="stats-bar">
         <div class="stat-item">
@@ -461,6 +522,26 @@
       <div class="gentle-note">漏一天没关系，不用补。</div>
 
       <div id="records-list" class="list-container"></div>
+    </section>
+
+    <!-- 视图 5：批量导入素材页 -->
+    <section id="view-batch" class="view">
+      <div class="header-nav">
+        <button id="btn-batch-back">返回</button>
+      </div>
+      <h1>批量导入素材</h1>
+
+      <button id="btn-batch-select" class="primary btn-block">选择多张图片</button>
+      <input type="file" id="batch-file-input" class="hidden-file-input" accept="image/*" multiple>
+
+      <div id="batch-status-msg" class="inline-message hidden">
+        <div id="batch-status-text"></div>
+        <button id="btn-batch-done-home" class="primary btn-block hidden" style="margin-top: 12px; margin-bottom: 0;">返回首页</button>
+      </div>
+
+      <div id="batch-list"></div>
+
+      <button id="btn-batch-save" class="primary btn-block hidden">保存全部</button>
     </section>
 
     <div class="bottom-space"></div>
@@ -660,6 +741,9 @@
       var currentTopic = null;
       var currentStepIndex = 0;
       var currentZoomIndex = 0; // 默认 100%
+      var batchQueue = [];      // 批量导入队列：[{ id, file, thumbUrl, name, topicId }]
+      var batchNextId = 1;
+      var isBatchSaving = false;
 
       // ==========================================
       // 3. 日期与 localStorage 工具函数
@@ -826,6 +910,7 @@
         if (name === 'home') renderHome();
         if (name === 'all') renderAllTopics();
         if (name === 'records') renderRecords();
+        if (name === 'batch') renderBatchView();
       }
 
       // ==========================================
@@ -1114,6 +1199,249 @@
       }
 
       // ==========================================
+      // 7.5 批量导入逻辑
+      // ==========================================
+      function showBatchStatus(text, showHomeBtn) {
+        var box = document.getElementById('batch-status-msg');
+        var textEl = document.getElementById('batch-status-text');
+        var homeBtn = document.getElementById('btn-batch-done-home');
+        textEl.textContent = text;
+        box.classList.remove('hidden');
+        if (showHomeBtn) {
+          homeBtn.classList.remove('hidden');
+        } else {
+          homeBtn.classList.add('hidden');
+        }
+      }
+
+      function hideBatchStatus() {
+        document.getElementById('batch-status-msg').classList.add('hidden');
+        document.getElementById('btn-batch-done-home').classList.add('hidden');
+      }
+
+      function handleBatchFilesSelected(files) {
+        if (!files || files.length === 0) return;
+        hideBatchStatus();
+
+        var addedCount = 0;
+        for (var i = 0; i < files.length; i++) {
+          var f = files[i];
+          if (f.type && f.type.indexOf('image/') !== 0) {
+            continue;
+          }
+          (function (file) {
+            var reader = new FileReader();
+            reader.onload = function (evt) {
+              batchQueue.push({
+                id: batchNextId++,
+                file: file,
+                thumbUrl: evt.target.result,
+                name: file.name || ('图片 ' + batchNextId),
+                topicId: ''
+              });
+              renderBatchView();
+            };
+            reader.readAsDataURL(file);
+          })(f);
+          addedCount++;
+        }
+
+        if (addedCount === 0) {
+          showBatchStatus('没有检测到有效的图片文件，请重新选择。', false);
+        }
+      }
+
+      function renderBatchView() {
+        var listEl = document.getElementById('batch-list');
+        var saveBtn = document.getElementById('btn-batch-save');
+        listEl.innerHTML = '';
+
+        if (batchQueue.length === 0) {
+          saveBtn.classList.add('hidden');
+          return;
+        }
+
+        saveBtn.classList.remove('hidden');
+        saveBtn.disabled = isBatchSaving;
+
+        var refs = getRefs();
+
+        for (var i = 0; i < batchQueue.length; i++) {
+          (function (item) {
+            var card = document.createElement('div');
+            card.className = 'batch-item';
+
+            var topRow = document.createElement('div');
+            topRow.className = 'batch-row-top';
+
+            var img = document.createElement('img');
+            img.className = 'batch-thumb';
+            img.src = item.thumbUrl;
+            img.alt = item.name;
+
+            var info = document.createElement('div');
+            info.className = 'batch-info';
+
+            var nameEl = document.createElement('div');
+            nameEl.className = 'batch-filename';
+            nameEl.textContent = item.name;
+            info.appendChild(nameEl);
+
+            if (item.topicId && refs[String(item.topicId)]) {
+              var warnEl = document.createElement('div');
+              warnEl.className = 'batch-warning';
+              warnEl.textContent = '将覆盖已有参考图';
+              info.appendChild(warnEl);
+            }
+
+            topRow.appendChild(img);
+            topRow.appendChild(info);
+            card.appendChild(topRow);
+
+            var select = document.createElement('select');
+            select.className = 'batch-select';
+            select.disabled = isBatchSaving;
+
+            var optNone = document.createElement('option');
+            optNone.value = '';
+            optNone.textContent = '不导入';
+            select.appendChild(optNone);
+
+            for (var t = 0; t < TOPICS.length; t++) {
+              var opt = document.createElement('option');
+              opt.value = String(TOPICS[t].id);
+              opt.textContent = TOPICS[t].title;
+              if (String(item.topicId) === String(TOPICS[t].id)) {
+                opt.selected = true;
+              }
+              select.appendChild(opt);
+            }
+
+            select.addEventListener('change', function () {
+              item.topicId = this.value;
+              renderBatchView();
+            });
+            card.appendChild(select);
+
+            var removeBtn = document.createElement('button');
+            removeBtn.className = 'btn-block';
+            removeBtn.style.marginBottom = '0';
+            removeBtn.textContent = '移除';
+            removeBtn.disabled = isBatchSaving;
+            removeBtn.addEventListener('click', function () {
+              var newQueue = [];
+              for (var q = 0; q < batchQueue.length; q++) {
+                if (batchQueue[q].id !== item.id) {
+                  newQueue.push(batchQueue[q]);
+                }
+              }
+              batchQueue = newQueue;
+              renderBatchView();
+            });
+            card.appendChild(removeBtn);
+
+            listEl.appendChild(card);
+          })(batchQueue[i]);
+        }
+      }
+
+      function compressDataUrl(dataUrl, callback) {
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var maxSide = 1200;
+            var w = img.width;
+            var h = img.height;
+
+            if (w > maxSide || h > maxSide) {
+              if (w >= h) {
+                h = Math.round((h * maxSide) / w);
+                w = maxSide;
+              } else {
+                w = Math.round((w * maxSide) / h);
+                h = maxSide;
+              }
+            }
+
+            var canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+
+            var compressed = canvas.toDataURL('image/jpeg', 0.8);
+            callback(null, compressed);
+          } catch (err) {
+            callback('图片压缩失败');
+          }
+        };
+        img.onerror = function () {
+          callback('图片读取失败');
+        };
+        img.src = dataUrl;
+      }
+
+      function handleBatchSaveAll() {
+        if (isBatchSaving) return;
+
+        var targets = [];
+        for (var i = 0; i < batchQueue.length; i++) {
+          if (batchQueue[i].topicId) {
+            targets.push(batchQueue[i]);
+          }
+        }
+
+        if (targets.length === 0) {
+          showBatchStatus('请先为至少一张图片选择对应的题目。', false);
+          window.scrollTo(0, 0);
+          return;
+        }
+
+        isBatchSaving = true;
+        renderBatchView();
+
+        var total = targets.length;
+        var currentIndex = 0;
+        var savedCount = 0;
+        var refs = getRefs();
+
+        function processNext() {
+          if (currentIndex >= total) {
+            isBatchSaving = false;
+            batchQueue = [];
+            renderBatchView();
+            showBatchStatus('已导入 ' + savedCount + ' 张参考图。', true);
+            window.scrollTo(0, 0);
+            return;
+          }
+
+          var item = targets[currentIndex];
+          showBatchStatus('正在保存 ' + (currentIndex + 1) + ' / ' + total, false);
+
+          compressDataUrl(item.thumbUrl, function (err, compressed) {
+            if (!err && compressed) {
+              refs[String(item.topicId)] = compressed;
+              var ok = writeJSON(STORAGE_KEYS.refs, refs);
+              if (!ok) {
+                isBatchSaving = false;
+                renderBatchView();
+                showBatchStatus('存储空间不足，已保存 ' + savedCount + ' 张。可以先删除部分旧参考图再试。', true);
+                window.scrollTo(0, 0);
+                return;
+              }
+              savedCount++;
+            }
+            currentIndex++;
+            processNext();
+          });
+        }
+
+        processNext();
+      }
+
+      // ==========================================
       // 8. 绑定事件
       // ==========================================
       function bindEvents() {
@@ -1128,6 +1456,32 @@
         document.getElementById('btn-go-records').addEventListener('click', function () {
           showView('records');
         });
+        document.getElementById('btn-go-batch').addEventListener('click', function () {
+          hideBatchStatus();
+          showView('batch');
+        });
+
+        // 批量导入页按钮
+        document.getElementById('btn-batch-back').addEventListener('click', function () {
+          if (!isBatchSaving) {
+            showView('home');
+          }
+        });
+        document.getElementById('btn-batch-done-home').addEventListener('click', function () {
+          showView('home');
+        });
+        var batchFileInput = document.getElementById('batch-file-input');
+        document.getElementById('btn-batch-select').addEventListener('click', function () {
+          if (isBatchSaving) return;
+          batchFileInput.value = '';
+          batchFileInput.click();
+        });
+        batchFileInput.addEventListener('change', function () {
+          if (this.files && this.files.length > 0) {
+            handleBatchFilesSelected(this.files);
+          }
+        });
+        document.getElementById('btn-batch-save').addEventListener('click', handleBatchSaveAll);
 
         // 全部题目页按钮
         document.getElementById('btn-all-back').addEventListener('click', function () {
