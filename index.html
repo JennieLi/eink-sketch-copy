@@ -417,6 +417,7 @@
       </div>
       <button id="btn-go-records" class="btn-block">我的记录</button>
       <button id="btn-go-batch" class="btn-block">批量导入素材</button>
+      <button id="btn-go-backup" class="btn-block">备份与恢复</button>
 
       <div class="stats-bar">
         <div class="stat-item">
@@ -542,6 +543,42 @@
       <div id="batch-list"></div>
 
       <button id="btn-batch-save" class="primary btn-block hidden">保存全部</button>
+    </section>
+
+    <!-- 视图 6：备份与恢复页 -->
+    <section id="view-backup" class="view">
+      <div class="header-nav">
+        <button id="btn-backup-back">返回</button>
+      </div>
+      <h1>备份与恢复</h1>
+
+      <div id="backup-status-msg" class="inline-message hidden">
+        <div id="backup-status-text"></div>
+        <button id="btn-backup-done-home" class="primary btn-block hidden" style="margin-top: 12px; margin-bottom: 0;">返回首页</button>
+      </div>
+
+      <div class="box">
+        <h2>导出备份</h2>
+        <p class="meta-text">备份文件会下载到浏览器的下载目录，请妥善保存。</p>
+        <button id="btn-backup-export" class="primary btn-block" style="margin-bottom: 0;">导出备份</button>
+      </div>
+
+      <div class="box">
+        <h2>导入备份</h2>
+        <p class="meta-text">选择之前导出的 JSON 备份文件，校验后可预览并合并导入。</p>
+        <button id="btn-backup-import" class="btn-block" style="margin-bottom: 0;">导入备份</button>
+        <input type="file" id="backup-file-input" class="hidden-file-input" accept=".json,application/json">
+      </div>
+
+      <!-- 导入预览与确认区 -->
+      <div id="backup-preview-box" class="box hidden">
+        <h2>确认导入</h2>
+        <p id="backup-preview-text" class="meta-text"></p>
+        <div class="btn-row" style="margin-bottom: 0;">
+          <button id="btn-backup-confirm" class="primary">合并导入</button>
+          <button id="btn-backup-cancel">取消</button>
+        </div>
+      </div>
     </section>
 
     <div class="bottom-space"></div>
@@ -744,6 +781,8 @@
       var batchQueue = [];      // 批量导入队列：[{ id, file, thumbUrl, name, topicId }]
       var batchNextId = 1;
       var isBatchSaving = false;
+      var BACKUP_VERSION = 1;
+      var pendingBackupData = null;
 
       // ==========================================
       // 3. 日期与 localStorage 工具函数
@@ -911,6 +950,7 @@
         if (name === 'all') renderAllTopics();
         if (name === 'records') renderRecords();
         if (name === 'batch') renderBatchView();
+        if (name === 'backup') renderBackupView();
       }
 
       // ==========================================
@@ -1442,6 +1482,195 @@
       }
 
       // ==========================================
+      // 7.6 备份与恢复逻辑
+      // ==========================================
+      function showBackupStatus(text, showHomeBtn) {
+        var box = document.getElementById('backup-status-msg');
+        var textEl = document.getElementById('backup-status-text');
+        var homeBtn = document.getElementById('btn-backup-done-home');
+        textEl.textContent = text;
+        box.classList.remove('hidden');
+        if (showHomeBtn) {
+          homeBtn.classList.remove('hidden');
+        } else {
+          homeBtn.classList.add('hidden');
+        }
+      }
+
+      function hideBackupStatus() {
+        document.getElementById('backup-status-msg').classList.add('hidden');
+        document.getElementById('btn-backup-done-home').classList.add('hidden');
+      }
+
+      function renderBackupView() {
+        hideBackupStatus();
+        pendingBackupData = null;
+        document.getElementById('backup-preview-box').classList.add('hidden');
+      }
+
+      function getCompactDateStr() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1);
+        var d = String(now.getDate());
+        if (m.length < 2) m = '0' + m;
+        if (d.length < 2) d = '0' + d;
+        return '' + y + m + d;
+      }
+
+      function handleExportBackup() {
+        hideBackupStatus();
+        try {
+          var data = {};
+          data[STORAGE_KEYS.records] = getRecords();
+          data[STORAGE_KEYS.refs] = getRefs();
+          data[STORAGE_KEYS.filter] = getFilter();
+          data[STORAGE_KEYS.todaySwap] = readJSON(STORAGE_KEYS.todaySwap, null);
+
+          var payload = {
+            version: BACKUP_VERSION,
+            exportedAt: new Date().toISOString(),
+            data: data
+          };
+
+          var jsonStr = JSON.stringify(payload);
+          var blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var filename = 'eink-sketch-backup-' + getCompactDateStr() + '.json';
+
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+
+          showBackupStatus('已开始下载备份文件：' + filename, false);
+        } catch (err) {
+          showBackupStatus('导出备份失败，请重试。', false);
+        }
+      }
+
+      function handleImportFileSelected(file) {
+        if (!file) return;
+        hideBackupStatus();
+        pendingBackupData = null;
+        document.getElementById('backup-preview-box').classList.add('hidden');
+
+        var reader = new FileReader();
+        reader.onload = function (evt) {
+          try {
+            var parsed = JSON.parse(evt.target.result);
+            if (!parsed || typeof parsed !== 'object') {
+              showBackupStatus('校验失败：备份文件格式不正确。', false);
+              return;
+            }
+            if (parsed.version !== BACKUP_VERSION) {
+              showBackupStatus('校验失败：备份版本不匹配或不是本应用导出的文件。', false);
+              return;
+            }
+            if (!parsed.data || typeof parsed.data !== 'object') {
+              showBackupStatus('校验失败：备份文件缺少数据内容。', false);
+              return;
+            }
+
+            var incomingRecords = parsed.data[STORAGE_KEYS.records];
+            var incomingRefs = parsed.data[STORAGE_KEYS.refs];
+            var recordCount = Array.isArray(incomingRecords) ? incomingRecords.length : 0;
+            var refCount = (incomingRefs && typeof incomingRefs === 'object') ? Object.keys(incomingRefs).length : 0;
+
+            pendingBackupData = parsed.data;
+            document.getElementById('backup-preview-text').textContent =
+              '该备份包含 ' + recordCount + ' 条打卡记录、' + refCount + ' 张参考图。是否合并导入？';
+            document.getElementById('backup-preview-box').classList.remove('hidden');
+          } catch (err) {
+            showBackupStatus('解析失败：请确认选择的是有效的 JSON 备份文件。', false);
+          }
+        };
+        reader.onerror = function () {
+          showBackupStatus('文件读取失败，请重试。', false);
+        };
+        reader.readAsText(file, 'utf-8');
+      }
+
+      function handleConfirmBackupImport() {
+        if (!pendingBackupData) return;
+
+        try {
+          var incomingRecords = pendingBackupData[STORAGE_KEYS.records];
+          var mergedRecords = getRecords().slice();
+          var existingMap = {};
+          for (var i = 0; i < mergedRecords.length; i++) {
+            existingMap[mergedRecords[i].date + '_' + mergedRecords[i].topicId] = true;
+          }
+
+          var importedRecordCount = 0;
+          if (Array.isArray(incomingRecords)) {
+            for (var j = 0; j < incomingRecords.length; j++) {
+              var rec = incomingRecords[j];
+              if (rec && rec.date && rec.topicId !== undefined && rec.title) {
+                var key = rec.date + '_' + rec.topicId;
+                if (!existingMap[key]) {
+                  existingMap[key] = true;
+                  mergedRecords.push({
+                    date: rec.date,
+                    topicId: rec.topicId,
+                    title: rec.title
+                  });
+                  importedRecordCount++;
+                }
+              }
+            }
+          }
+
+          var incomingRefs = pendingBackupData[STORAGE_KEYS.refs];
+          var mergedRefs = getRefs();
+          var importedRefCount = 0;
+          if (incomingRefs && typeof incomingRefs === 'object') {
+            var refKeys = Object.keys(incomingRefs);
+            for (var k = 0; k < refKeys.length; k++) {
+              var rk = refKeys[k];
+              if (typeof incomingRefs[rk] === 'string' && incomingRefs[rk].indexOf('data:image/') === 0) {
+                mergedRefs[rk] = incomingRefs[rk];
+                importedRefCount++;
+              }
+            }
+          }
+
+          var okRecords = writeJSON(STORAGE_KEYS.records, mergedRecords);
+          var okRefs = writeJSON(STORAGE_KEYS.refs, mergedRefs);
+
+          if (pendingBackupData[STORAGE_KEYS.filter]) {
+            var fVal = pendingBackupData[STORAGE_KEYS.filter];
+            if (fVal === '轻松' || fVal === '刚刚好' || fVal === '挑战一点' || fVal === '全部') {
+              setFilter(fVal);
+            }
+          }
+
+          if (pendingBackupData[STORAGE_KEYS.todaySwap] !== undefined) {
+            if (pendingBackupData[STORAGE_KEYS.todaySwap] === null) {
+              try { localStorage.removeItem(STORAGE_KEYS.todaySwap); } catch (e) {}
+            } else {
+              writeJSON(STORAGE_KEYS.todaySwap, pendingBackupData[STORAGE_KEYS.todaySwap]);
+            }
+          }
+
+          pendingBackupData = null;
+          document.getElementById('backup-preview-box').classList.add('hidden');
+
+          if (!okRecords || !okRefs) {
+            showBackupStatus('部分数据保存失败：浏览器存储空间可能不足。', true);
+            return;
+          }
+
+          showBackupStatus('已导入 ' + importedRecordCount + ' 条记录、' + importedRefCount + ' 张参考图。', true);
+        } catch (err) {
+          showBackupStatus('导入过程中出现错误，现有数据未受影响。', false);
+        }
+      }
+
+      // ==========================================
       // 8. 绑定事件
       // ==========================================
       function bindEvents() {
@@ -1459,6 +1688,34 @@
         document.getElementById('btn-go-batch').addEventListener('click', function () {
           hideBatchStatus();
           showView('batch');
+        });
+        document.getElementById('btn-go-backup').addEventListener('click', function () {
+          showView('backup');
+        });
+
+        // 备份与恢复页按钮
+        document.getElementById('btn-backup-back').addEventListener('click', function () {
+          showView('home');
+        });
+        document.getElementById('btn-backup-done-home').addEventListener('click', function () {
+          showView('home');
+        });
+        document.getElementById('btn-backup-export').addEventListener('click', handleExportBackup);
+        var backupFileInput = document.getElementById('backup-file-input');
+        document.getElementById('btn-backup-import').addEventListener('click', function () {
+          backupFileInput.value = '';
+          backupFileInput.click();
+        });
+        backupFileInput.addEventListener('change', function () {
+          if (this.files && this.files[0]) {
+            handleImportFileSelected(this.files[0]);
+          }
+        });
+        document.getElementById('btn-backup-confirm').addEventListener('click', handleConfirmBackupImport);
+        document.getElementById('btn-backup-cancel').addEventListener('click', function () {
+          pendingBackupData = null;
+          document.getElementById('backup-preview-box').classList.add('hidden');
+          showBackupStatus('已取消导入，现有数据未做改动。', false);
         });
 
         // 批量导入页按钮
