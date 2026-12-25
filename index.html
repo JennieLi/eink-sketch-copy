@@ -181,8 +181,6 @@
       height: 180px;
       object-fit: contain;
       background-color: #ffffff;
-      filter: grayscale(100%) contrast(150%);
-      -webkit-filter: grayscale(100%) contrast(150%);
     }
 
     .lib-card-body {
@@ -367,55 +365,39 @@
       max-width: none;
       max-height: none;
       transform-origin: center center;
-      filter: grayscale(100%) contrast(150%);
-      -webkit-filter: grayscale(100%) contrast(150%);
       -webkit-user-select: none;
       user-select: none;
     }
 
     /* Drawing canvas */
-    .draw-canvas-wrap {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      z-index: 2;
-      background-color: transparent;
-      touch-action: none;
-      -webkit-user-select: none;
-      user-select: none;
-    }
-
-    .draw-canvas-wrap.with-grid {
-      background-color: #ffffff;
-      background-image:
-        linear-gradient(to right, #cccccc 1px, transparent 1px),
-        linear-gradient(to bottom, #cccccc 1px, transparent 1px);
-      background-size: 32px 32px;
-    }
-
-    .draw-canvas-wrap.trace-mode {
-      position: absolute;
-      top: 0;
-      left: 0;
-      background-color: transparent;
-      background-image: none;
-    }
-
-    canvas.draw-canvas {
+    .draw-canvas {
       display: block;
+      position: relative;
+      z-index: 2;
       width: 100%;
       height: 100%;
       touch-action: none;
-      cursor: crosshair;
       -webkit-user-select: none;
       user-select: none;
+      background-color: transparent;
+      cursor: crosshair;
     }
 
-    .bottom-space {
-      height: 24px;
+    .canvas-wrap {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background-color: #ffffff;
     }
 
-    /* Color swatches */
+    .canvas-wrap.with-grid {
+      background-image:
+        linear-gradient(to right, #bdbdbd 1px, transparent 1px),
+        linear-gradient(to bottom, #bdbdbd 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* Color swatch palette (fixed outer height prevents layout shift when active) */
     .swatch-row {
       display: flex;
       flex-wrap: wrap;
@@ -423,27 +405,39 @@
       margin-bottom: 12px;
     }
 
-    button.swatch-btn {
+    .swatch-btn {
+      flex: 1 1 60px;
       min-width: 60px;
       min-height: 60px;
-      padding: 6px;
-      flex: 1 1 60px;
+      padding: 8px;
       border: 3px solid #000000;
       background-color: #ffffff;
     }
 
-    button.swatch-btn.active {
-      border: 6px solid #000000;
-      padding: 3px;
+    .swatch-btn:active {
       background-color: #ffffff;
-      color: #000000;
+    }
+
+    .swatch-btn.active {
+      padding: 4px;
+      border: 7px solid #000000;
+      background-color: #ffffff;
+    }
+
+    .swatch-btn.active:active {
+      background-color: #ffffff;
     }
 
     .swatch-fill {
       display: block;
       width: 100%;
-      height: 42px;
+      height: 36px;
       border: 2px solid #000000;
+      pointer-events: none;
+    }
+
+    .bottom-space {
+      height: 32px;
     }
   </style>
 </head>
@@ -460,21 +454,21 @@
       </div>
       <input type="file" id="library-file-input" class="hidden-file-input" accept="image/*" multiple>
 
-      <div id="library-status" class="inline-message hidden"></div>
+      <div id="library-status" class="inline-message hidden" aria-live="polite"></div>
 
       <!-- Inline Rename Dialog -->
       <div id="rename-box" class="box hidden">
         <h2>Rename Image</h2>
-        <input type="text" id="rename-input" class="rename-input" maxlength="100" placeholder="Enter image name">
+        <input type="text" id="rename-input" class="rename-input" maxlength="100" aria-label="New image name">
         <div class="btn-row" style="margin-bottom: 0;">
           <button id="btn-rename-save" class="primary">Save Name</button>
           <button id="btn-rename-cancel">Cancel</button>
         </div>
       </div>
 
-      <!-- Inline Delete Confirm Dialog -->
+      <!-- Inline Delete Dialog -->
       <div id="delete-box" class="box hidden">
-        <h2>Delete Image?</h2>
+        <h2>Delete Image</h2>
         <p id="delete-box-text" class="meta-text"></p>
         <div class="btn-row" style="margin-bottom: 0;">
           <button id="btn-delete-confirm" class="primary">Delete</button>
@@ -482,10 +476,13 @@
         </div>
       </div>
 
+      <!-- Empty Library Prompt -->
       <div id="library-empty" class="box hidden">
-        <p class="meta-text">Your copybook is empty. Tap <strong>Add Images</strong> to upload hand-drawn reference images.</p>
+        <h2>Your copybook is empty</h2>
+        <p class="meta-text">Tap "Add Images" to upload hand-drawn sketches and turn them into practice pages.</p>
       </div>
 
+      <!-- Library Grid -->
       <div id="library-grid" class="library-grid"></div>
     </section>
 
@@ -499,50 +496,64 @@
         <button id="btn-next-page">Next</button>
       </div>
 
+      <!-- Mode Switch -->
       <div class="mode-switch">
         <button id="btn-mode-trace" class="active">Trace Mode</button>
-        <button id="btn-mode-side">Side-by-Side Mode</button>
+        <button id="btn-mode-side">Side-by-Side</button>
       </div>
 
-      <div id="practice-status" class="inline-message hidden"></div>
+      <div id="practice-status" class="inline-message hidden" aria-live="polite"></div>
 
-      <!-- Inline Clear Confirm Dialog -->
+      <!-- Inline Clear Confirmation -->
       <div id="clear-box" class="box hidden">
-        <h2>Clear Drawing?</h2>
-        <p class="meta-text">This removes all strokes on this page.</p>
+        <p class="meta-text">Clear all your strokes on this page?</p>
         <div class="btn-row" style="margin-bottom: 0;">
-          <button id="btn-clear-confirm" class="primary">Clear Page</button>
+          <button id="btn-clear-confirm" class="primary">Clear Drawing</button>
           <button id="btn-clear-cancel">Cancel</button>
         </div>
       </div>
 
-      <!-- Workspace container -->
-      <div id="workspace" class="workspace trace-layout">
-        <!-- Trace Mode Panel (single panel with faint ref underneath canvas) -->
+      <!-- Drawing Workspace -->
+      <div id="workspace" class="workspace">
+        <!-- Trace Mode Panel -->
         <div id="panel-trace" class="panel">
           <div class="ref-viewport trace-bg">
-            <img id="trace-ref-img" class="ref-img-el" alt="Reference image" draggable="false">
+            <img id="trace-ref-img" class="ref-img-el" alt="Reference sketch" draggable="false">
           </div>
-          <div id="trace-canvas-wrap" class="draw-canvas-wrap trace-mode">
-            <canvas id="trace-canvas" class="draw-canvas"></canvas>
-          </div>
+          <canvas id="trace-canvas" class="draw-canvas"></canvas>
         </div>
 
         <!-- Side-by-Side Reference Panel -->
         <div id="panel-side-ref" class="panel hidden">
           <div class="ref-viewport">
             <div class="ref-sizer">
-              <img id="side-ref-img" class="ref-img-el" alt="Reference image" draggable="false">
+              <img id="side-ref-img" class="ref-img-el" alt="Reference sketch" draggable="false">
             </div>
           </div>
         </div>
 
         <!-- Side-by-Side Drawing Panel -->
         <div id="panel-side-draw" class="panel hidden">
-          <div id="side-canvas-wrap" class="draw-canvas-wrap with-grid">
+          <div id="side-canvas-wrap" class="canvas-wrap with-grid">
             <canvas id="side-canvas" class="draw-canvas"></canvas>
           </div>
         </div>
+      </div>
+
+      <!-- Style Selector -->
+      <div class="btn-row" aria-label="Image style">
+        <div class="readout" style="flex: 0 0 auto;">Style</div>
+        <button id="btn-style-original" class="active">Original</button>
+        <button id="btn-style-color-sketch">Color Sketch</button>
+        <button id="btn-style-line-sketch">Line Sketch</button>
+        <button id="btn-style-bw">Black &amp; White</button>
+      </div>
+
+      <!-- Line Sketch Threshold (shown only in Line Sketch mode) -->
+      <div id="line-threshold-row" class="btn-row hidden">
+        <button id="btn-edge-minus">Edges -</button>
+        <div id="btn-edge-label" class="readout" aria-live="polite">Edges: 30</div>
+        <button id="btn-edge-plus">Edges +</button>
       </div>
 
       <!-- Reference Controls -->
@@ -626,6 +637,15 @@
 
       var ZOOM_LEVELS = [100, 150, 200, 300];
       var OPACITY_STEPS = [10, 20, 30, 40, 50, 60, 70, 80];
+      var VALID_STYLES = {
+        'original': true,
+        'color-sketch': true,
+        'line-sketch': true,
+        'bw': true
+      };
+      var LINE_THRESHOLDS = [15, 22, 30, 42, 58, 80];
+      var DEFAULT_LINE_THRESHOLD = 30;
+      var MAX_CACHE_ENTRIES = 32;
       var PEN_WIDTHS = {
         thin: 2,
         medium: 5,
@@ -678,7 +698,7 @@
       // ==========================================
       // 2. App State
       // ==========================================
-      var library = []; // Array of { id, name, dataUrl, size, createdAt }
+      var library = []; // Array of { id, name, dataUrl, size, style, lineThreshold, createdAt }
       var currentIndex = 0;
       var practiceMode = 'trace'; // 'trace' | 'side'
       var opacityIndex = 2;       // default 30%
@@ -705,8 +725,14 @@
       var lastExportUrl = null;
       var lastDrawingUrl = null;
 
+      // In-memory cache of processed reference image data URLs per image+style
+      var processedCache = {};
+      var processedCacheKeys = [];
+      var styleReqToken = 0;
+      var libThumbToken = 0;
+
       // ==========================================
-      // 3. Storage Helpers & Migration
+      // 3. Storage & Migration
       // ==========================================
       function getUrlApi() {
         return window.URL || window.webkitURL || null;
@@ -787,6 +813,8 @@
                     name: name,
                     dataUrl: dataUrl,
                     size: dataUrl.length,
+                    style: 'original',
+                    lineThreshold: DEFAULT_LINE_THRESHOLD,
                     createdAt: Date.now()
                   });
                   added++;
@@ -840,6 +868,8 @@
       function showView(viewName) {
         activeStroke = null;
         activePointerId = null;
+        styleReqToken++;
+        libThumbToken++;
         hideDialogs();
 
         var views = document.querySelectorAll('.view');
@@ -893,20 +923,346 @@
       }
 
       // ==========================================
-      // 5. Image Downscaling (Canvas max 1200px)
+      // 5. Image Downscaling (Canvas max 1200px) & Style Processing
       // ==========================================
+      function normalizeStyle(style) {
+        return (typeof style === 'string' && VALID_STYLES[style]) ? style : 'original';
+      }
+
+      function normalizeThreshold(val) {
+        if (typeof val !== 'number' || !isFinite(val)) return DEFAULT_LINE_THRESHOLD;
+        var rounded = Math.round(val);
+        if (rounded < 10) return 10;
+        if (rounded > 120) return 120;
+        return rounded;
+      }
+
+      function getThresholdIndex(val) {
+        var norm = normalizeThreshold(val);
+        var bestIdx = 0;
+        var bestDiff = Math.abs(LINE_THRESHOLDS[0] - norm);
+        for (var i = 1; i < LINE_THRESHOLDS.length; i++) {
+          var diff = Math.abs(LINE_THRESHOLDS[i] - norm);
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            bestIdx = i;
+          }
+        }
+        return bestIdx;
+      }
+
+      function getStyleCacheKey(item, style, threshold) {
+        var s = normalizeStyle(style);
+        if (s === 'original') return item.id + '|original';
+        if (s === 'line-sketch') return item.id + '|line-sketch|' + normalizeThreshold(threshold);
+        return item.id + '|' + s;
+      }
+
+      function getCachedStyleUrl(key) {
+        return processedCache[key] || null;
+      }
+
+      function setCachedStyleUrl(key, url) {
+        if (!processedCache[key]) {
+          processedCacheKeys.push(key);
+          while (processedCacheKeys.length > MAX_CACHE_ENTRIES) {
+            var oldest = processedCacheKeys.shift();
+            delete processedCache[oldest];
+          }
+        }
+        processedCache[key] = url;
+      }
+
+      function clearImageCache(id) {
+        if (!id) return;
+        var prefix = id + '|';
+        var kept = [];
+        for (var i = 0; i < processedCacheKeys.length; i++) {
+          var k = processedCacheKeys[i];
+          if (k.indexOf(prefix) === 0) {
+            delete processedCache[k];
+          } else {
+            kept.push(k);
+          }
+        }
+        processedCacheKeys = kept;
+      }
+
+      function makeByteBuffer(len) {
+        if (typeof Uint8Array !== 'undefined') {
+          return new Uint8Array(len);
+        }
+        var arr = new Array(len);
+        for (var i = 0; i < len; i++) {
+          arr[i] = 0;
+        }
+        return arr;
+      }
+
+      function computeSmoothedSobel(data, w, h) {
+        var count = w * h;
+        var lum = makeByteBuffer(count);
+        var p = 0;
+        for (var i = 0; i < count; i++) {
+          // Fast Rec.601 luminance: (77*R + 150*G + 29*B) >> 8
+          lum[i] = (77 * data[p] + 150 * data[p + 1] + 29 * data[p + 2]) >> 8;
+          p += 4;
+        }
+
+        // Light 3x3 Gaussian blur [1 2 1; 2 4 2; 1 2 1] / 16 to suppress sensor grain
+        var blur = makeByteBuffer(count);
+        for (var y = 0; y < h; y++) {
+          var row = y * w;
+          if (y === 0 || y === h - 1) {
+            for (var bx = 0; bx < w; bx++) {
+              blur[row + bx] = lum[row + bx];
+            }
+            continue;
+          }
+          var rowUp = row - w;
+          var rowDn = row + w;
+          blur[row] = lum[row];
+          blur[row + w - 1] = lum[row + w - 1];
+          for (var x = 1; x < w - 1; x++) {
+            blur[row + x] = (
+              lum[rowUp + x - 1] + (lum[rowUp + x] << 1) + lum[rowUp + x + 1] +
+              (lum[row + x - 1] << 1) + (lum[row + x] << 2) + (lum[row + x + 1] << 1) +
+              lum[rowDn + x - 1] + (lum[rowDn + x] << 1) + lum[rowDn + x + 1]
+            ) >> 4;
+          }
+        }
+
+        // 3x3 Sobel gradient magnitude scaled to roughly 0..255
+        var edges = makeByteBuffer(count);
+        for (var sy = 1; sy < h - 1; sy++) {
+          var sRow = sy * w;
+          var sUp = sRow - w;
+          var sDn = sRow + w;
+          for (var sx = 1; sx < w - 1; sx++) {
+            var tl = blur[sUp + sx - 1];
+            var t = blur[sUp + sx];
+            var tr = blur[sUp + sx + 1];
+            var l = blur[sRow + sx - 1];
+            var r = blur[sRow + sx + 1];
+            var bl = blur[sDn + sx - 1];
+            var b = blur[sDn + sx];
+            var br = blur[sDn + sx + 1];
+
+            var gx = (tr - tl) + ((r - l) << 1) + (br - bl);
+            var gy = (bl - tl) + ((b - t) << 1) + (br - tr);
+            var mag = Math.sqrt(gx * gx + gy * gy) * 0.25;
+            edges[sRow + sx] = mag > 255 ? 255 : (mag | 0);
+          }
+        }
+        return edges;
+      }
+
+      function renderStyledDataUrl(item, style, threshold, callback) {
+        var normStyle = normalizeStyle(style);
+        var normThresh = normalizeThreshold(threshold);
+        if (normStyle === 'original') {
+          callback(null, item.dataUrl);
+          return;
+        }
+        var key = getStyleCacheKey(item, normStyle, normThresh);
+        var cached = getCachedStyleUrl(key);
+        if (cached) {
+          callback(null, cached);
+          return;
+        }
+
+        var finished = false;
+        function done(err, url) {
+          if (finished) return;
+          finished = true;
+          callback(err, url);
+        }
+
+        var img = new Image();
+        img.onload = function () {
+          // Detach handlers before doing work so nothing can trigger a duplicate error callback
+          img.onload = null;
+          img.onerror = null;
+          try {
+            var maxSide = 1200;
+            var w = img.naturalWidth || img.width;
+            var h = img.naturalHeight || img.height;
+            if (!w || !h) {
+              done('Could not read image dimensions.');
+              return;
+            }
+            if (w > maxSide || h > maxSide) {
+              if (w >= h) {
+                h = Math.round((h * maxSide) / w);
+                w = maxSide;
+              } else {
+                w = Math.round((w * maxSide) / h);
+                h = maxSide;
+              }
+            }
+            w = Math.max(1, w);
+            h = Math.max(1, h);
+
+            var canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            var ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+
+            var imgData = ctx.getImageData(0, 0, w, h);
+            var data = imgData.data;
+            var count = w * h;
+            var outUrl = null;
+
+            if (normStyle === 'bw') {
+              // Grayscale with 150% contrast (matches previous e-ink look)
+              var bwLut = new Array(256);
+              for (var v = 0; v < 256; v++) {
+                var c = Math.round((v - 128) * 1.5 + 128);
+                bwLut[v] = c < 0 ? 0 : (c > 255 ? 255 : c);
+              }
+              var bp = 0;
+              for (var bi = 0; bi < count; bi++) {
+                var g = (77 * data[bp] + 150 * data[bp + 1] + 29 * data[bp + 2]) >> 8;
+                var bv = bwLut[g];
+                data[bp] = bv;
+                data[bp + 1] = bv;
+                data[bp + 2] = bv;
+                data[bp + 3] = 255;
+                bp += 4;
+              }
+              ctx.putImageData(imgData, 0, 0);
+              outUrl = canvas.toDataURL('image/jpeg', 0.85);
+            } else if (normStyle === 'line-sketch') {
+              // White background with black/gray Sobel outlines for tracing
+              var edges = computeSmoothedSobel(data, w, h);
+              var low = normThresh * 0.65;
+              var high = normThresh * 1.65;
+              var span = high - low;
+              var lp = 0;
+              for (var li = 0; li < count; li++) {
+                var m = edges[li];
+                var lv;
+                if (m <= low) {
+                  lv = 255;
+                } else if (m >= high) {
+                  lv = 0;
+                } else {
+                  lv = Math.round(255 * (1 - (m - low) / span));
+                }
+                data[lp] = lv;
+                data[lp + 1] = lv;
+                data[lp + 2] = lv;
+                data[lp + 3] = 255;
+                lp += 4;
+              }
+              ctx.putImageData(imgData, 0, 0);
+              outUrl = canvas.toDataURL('image/png');
+            } else if (normStyle === 'color-sketch') {
+              // Simplified flat colors + saturation boost + lighten + dark Sobel outlines
+              var cEdges = computeSmoothedSobel(data, w, h);
+              var postLut = new Array(256);
+              for (var pv = 0; pv < 256; pv++) {
+                var q = Math.round(pv / 63.75) * 64;
+                if (q > 255) q = 255;
+                postLut[pv] = q;
+              }
+              var edgeLow = 22;
+              var edgeHigh = 56;
+              var edgeSpan = edgeHigh - edgeLow;
+              var cp = 0;
+              for (var ci = 0; ci < count; ci++) {
+                var r = data[cp];
+                var gr = data[cp + 1];
+                var b = data[cp + 2];
+
+                var maxC = r > gr ? (r > b ? r : b) : (gr > b ? gr : b);
+                var minC = r < gr ? (r < b ? r : b) : (gr < b ? gr : b);
+                var nr, ng, nb;
+
+                if (maxC - minC < 24) {
+                  // Keep neutral whites and grays untinted
+                  var neut = (77 * r + 150 * gr + 29 * b) >> 8;
+                  var qNeut = postLut[neut];
+                  nr = qNeut;
+                  ng = qNeut;
+                  nb = qNeut;
+                } else {
+                  // Slightly boost saturation (1.35x) then posterize to 5 flat levels
+                  var lum = (77 * r + 150 * gr + 29 * b) >> 8;
+                  var sr = lum + (r - lum) * 1.35;
+                  var sg = lum + (gr - lum) * 1.35;
+                  var sb = lum + (b - lum) * 1.35;
+                  var ir = sr < 0 ? 0 : (sr > 255 ? 255 : Math.round(sr));
+                  var ig = sg < 0 ? 0 : (sg > 255 ? 255 : Math.round(sg));
+                  var ib = sb < 0 ? 0 : (sb > 255 ? 255 : Math.round(sb));
+                  nr = postLut[ir];
+                  ng = postLut[ig];
+                  nb = postLut[ib];
+                }
+
+                // Lighten (~22% toward white) for easy tracing
+                nr = Math.round(nr * 0.78 + 56.1);
+                ng = Math.round(ng * 0.78 + 56.1);
+                nb = Math.round(nb * 0.78 + 56.1);
+
+                // Overlay Sobel edge-detection lines in dark charcoal (#1c1c1c)
+                var em = cEdges[ci];
+                if (em > edgeLow) {
+                  var ea = em >= edgeHigh ? 1 : (em - edgeLow) / edgeSpan;
+                  var inv = 1 - ea;
+                  nr = Math.round(nr * inv + 28 * ea);
+                  ng = Math.round(ng * inv + 28 * ea);
+                  nb = Math.round(nb * inv + 28 * ea);
+                }
+
+                data[cp] = nr;
+                data[cp + 1] = ng;
+                data[cp + 2] = nb;
+                data[cp + 3] = 255;
+                cp += 4;
+              }
+              ctx.putImageData(imgData, 0, 0);
+              outUrl = canvas.toDataURL('image/jpeg', 0.88);
+            }
+
+            setCachedStyleUrl(key, outUrl);
+            done(null, outUrl);
+          } catch (err) {
+            done('Could not process image style.');
+          }
+        };
+        img.onerror = function () {
+          img.onload = null;
+          img.onerror = null;
+          done('Could not load image for style processing.');
+        };
+        img.src = item.dataUrl;
+      }
+
       function compressImageFile(file, callback) {
+        var finished = false;
+        function done(err, dataUrl) {
+          if (finished) return;
+          finished = true;
+          callback(err, dataUrl);
+        }
+
         var reader = new FileReader();
         reader.onload = function (evt) {
           var img = new Image();
           img.onload = function () {
+            // Clear handlers without resetting img.src to '' (which triggers spurious onerror loops in browsers)
+            img.onload = null;
+            img.onerror = null;
             try {
               var maxSide = 1200;
               var w = img.naturalWidth || img.width;
               var h = img.naturalHeight || img.height;
               if (!w || !h) {
-                img.src = '';
-                callback('Could not read image dimensions.');
+                done('Could not read image dimensions.');
                 return;
               }
               if (w > maxSide || h > maxSide) {
@@ -926,30 +1282,31 @@
               ctx.fillRect(0, 0, canvas.width, canvas.height);
               ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
               var dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-              img.src = '';
-              callback(null, dataUrl);
+              done(null, dataUrl);
             } catch (err) {
-              img.src = '';
-              callback('Failed to process image.');
+              done('Failed to process image.');
             }
           };
           img.onerror = function () {
-            img.src = '';
-            callback('Could not read image file.');
+            img.onload = null;
+            img.onerror = null;
+            done('Could not read image file.');
           };
           if (!evt.target || !evt.target.result) {
-            callback('Empty image data.');
+            img.onload = null;
+            img.onerror = null;
+            done('Empty image data.');
             return;
           }
           img.src = evt.target.result;
         };
         reader.onerror = function () {
-          callback('Failed to read file.');
+          done('Failed to read file.');
         };
         try {
           reader.readAsDataURL(file);
         } catch (e) {
-          callback('Failed to read file.');
+          done('Failed to read file.');
         }
       }
 
@@ -979,24 +1336,32 @@
             var summary;
             if (storageFull) {
               summary = 'Storage is full. Added ' + added + ' image' + (added === 1 ? '' : 's') + '. Delete old images to free space.';
+            } else if (added === 0 && failed > 0) {
+              summary = 'Could not load ' + failed + ' image' + (failed === 1 ? '' : 's') + '.';
             } else {
               summary = 'Added ' + added + ' image' + (added === 1 ? '' : 's') + ' to your copybook.';
             }
-            if (failed > 0) {
+            if (failed > 0 && !(added === 0 && !storageFull)) {
               summary += ' (' + failed + ' failed to load.)';
             }
             showMessage('library-status', summary);
             return;
           }
-          var f = files[idx];
-          showMessage('library-status', 'Processing ' + (idx + 1) + ' / ' + files.length + '...');
+          var curIdx = idx;
+          var f = files[curIdx];
+          var fileHandled = false;
+          showMessage('library-status', 'Processing ' + (curIdx + 1) + ' / ' + files.length + '...');
           compressImageFile(f, function (err, dataUrl) {
+            if (fileHandled) return;
+            fileHandled = true;
             if (!err && dataUrl) {
               library.push({
-                id: 'img_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 10000),
+                id: 'img_' + Date.now() + '_' + curIdx + '_' + Math.floor(Math.random() * 10000),
                 name: cleanFileName(f.name),
                 dataUrl: dataUrl,
                 size: dataUrl.length,
+                style: 'original',
+                lineThreshold: DEFAULT_LINE_THRESHOLD,
                 createdAt: Date.now()
               });
               if (!saveLibrary()) {
@@ -1024,12 +1389,15 @@
         var grid = document.getElementById('library-grid');
         var empty = document.getElementById('library-empty');
         grid.innerHTML = '';
+        var thumbToken = ++libThumbToken;
 
         if (library.length === 0) {
           empty.classList.remove('hidden');
           return;
         }
         empty.classList.add('hidden');
+
+        var pendingThumbs = [];
 
         for (var i = 0; i < library.length; i++) {
           (function (item, idx) {
@@ -1041,9 +1409,24 @@
             thumbBtn.setAttribute('aria-label', 'Practice ' + item.name);
             var img = document.createElement('img');
             img.className = 'lib-thumb';
-            img.src = item.dataUrl;
             img.alt = item.name;
             img.draggable = false;
+
+            var style = normalizeStyle(item.style);
+            var thresh = normalizeThreshold(item.lineThreshold);
+            var key = getStyleCacheKey(item, style, thresh);
+            if (style === 'original') {
+              img.src = item.dataUrl;
+            } else {
+              var cachedUrl = getCachedStyleUrl(key);
+              if (cachedUrl) {
+                img.src = cachedUrl;
+              } else {
+                img.src = item.dataUrl;
+                pendingThumbs.push({ item: item, img: img, style: style, thresh: thresh });
+              }
+            }
+
             thumbBtn.appendChild(img);
             thumbBtn.addEventListener('click', function () {
               openPractice(idx);
@@ -1081,6 +1464,38 @@
             card.appendChild(body);
             grid.appendChild(card);
           })(library[i], i);
+        }
+
+        if (pendingThumbs.length > 0) {
+          var libStatus = document.getElementById('library-status');
+          var hadOtherMsg = libStatus && !libStatus.classList.contains('hidden') && libStatus.textContent !== 'Processing...';
+          if (!hadOtherMsg) {
+            showMessage('library-status', 'Processing...');
+          }
+          var pIdx = 0;
+          var processNextThumb = function () {
+            if (thumbToken !== libThumbToken) return;
+            if (!document.getElementById('view-library').classList.contains('active')) return;
+            if (pIdx >= pendingThumbs.length) {
+              if (!hadOtherMsg && libStatus && libStatus.textContent === 'Processing...') {
+                hideMessage('library-status');
+              }
+              return;
+            }
+            var job = pendingThumbs[pIdx++];
+            setTimeout(function () {
+              if (thumbToken !== libThumbToken) return;
+              if (!document.getElementById('view-library').classList.contains('active')) return;
+              renderStyledDataUrl(job.item, job.style, job.thresh, function (err, url) {
+                if (thumbToken !== libThumbToken) return;
+                if (!err && url) {
+                  job.img.src = url;
+                }
+                processNextThumb();
+              });
+            }, 20);
+          };
+          processNextThumb();
         }
       }
 
@@ -1167,12 +1582,6 @@
           btnOpLabel.classList.remove('hidden');
           btnOpPlus.classList.remove('hidden');
           btnGrid.classList.add('hidden');
-
-          var traceImg = document.getElementById('trace-ref-img');
-          if (traceImg.getAttribute('data-img-id') !== item.id) {
-            traceImg.setAttribute('data-img-id', item.id);
-            traceImg.src = item.dataUrl;
-          }
         } else {
           workspace.classList.add('side-by-side');
           panelTrace.classList.add('hidden');
@@ -1188,17 +1597,148 @@
           btnGrid.classList.remove('hidden');
 
           applyGridState();
-
-          var sideImg = document.getElementById('side-ref-img');
-          if (sideImg.getAttribute('data-img-id') !== item.id) {
-            sideImg.setAttribute('data-img-id', item.id);
-            sideImg.src = item.dataUrl;
-          }
         }
 
+        updateStyleButtons();
+        applyPracticeImage(item);
         updateRefTransform();
         updatePenButtons();
         resizeAndRedrawCanvas();
+      }
+
+      function updateStyleButtons() {
+        var item = library[currentIndex];
+        var style = item ? normalizeStyle(item.style) : 'original';
+        var thresh = item ? normalizeThreshold(item.lineThreshold) : DEFAULT_LINE_THRESHOLD;
+
+        setClass(document.getElementById('btn-style-original'), 'active', style === 'original');
+        setClass(document.getElementById('btn-style-color-sketch'), 'active', style === 'color-sketch');
+        setClass(document.getElementById('btn-style-line-sketch'), 'active', style === 'line-sketch');
+        setClass(document.getElementById('btn-style-bw'), 'active', style === 'bw');
+
+        var threshRow = document.getElementById('line-threshold-row');
+        setClass(threshRow, 'hidden', style !== 'line-sketch');
+        document.getElementById('btn-edge-label').textContent = 'Edges: ' + thresh;
+        var tIdx = getThresholdIndex(thresh);
+        document.getElementById('btn-edge-minus').disabled = (tIdx <= 0 && thresh <= LINE_THRESHOLDS[0]);
+        document.getElementById('btn-edge-plus').disabled = (tIdx >= LINE_THRESHOLDS.length - 1 && thresh >= LINE_THRESHOLDS[LINE_THRESHOLDS.length - 1]);
+      }
+
+      function clearProcessingMessage() {
+        var el = document.getElementById('practice-status');
+        if (el && el.textContent === 'Processing...') {
+          el.classList.add('hidden');
+        }
+      }
+
+      function applyPracticeImage(item, fallbackNote) {
+        if (!item) return;
+        var style = normalizeStyle(item.style);
+        var thresh = normalizeThreshold(item.lineThreshold);
+        var renderKey = getStyleCacheKey(item, style, thresh);
+        var imgEl = practiceMode === 'trace'
+          ? document.getElementById('trace-ref-img')
+          : document.getElementById('side-ref-img');
+
+        if (imgEl.getAttribute('data-render-key') === renderKey) {
+          if (fallbackNote) {
+            showMessage('practice-status', fallbackNote);
+          } else {
+            clearProcessingMessage();
+          }
+          return;
+        }
+
+        if (style === 'original') {
+          styleReqToken++;
+          imgEl.setAttribute('data-img-id', item.id);
+          imgEl.setAttribute('data-render-key', renderKey);
+          imgEl.src = item.dataUrl;
+          if (fallbackNote) {
+            showMessage('practice-status', fallbackNote);
+          } else {
+            clearProcessingMessage();
+          }
+          return;
+        }
+
+        var cachedUrl = getCachedStyleUrl(renderKey);
+        if (cachedUrl) {
+          styleReqToken++;
+          imgEl.setAttribute('data-img-id', item.id);
+          imgEl.setAttribute('data-render-key', renderKey);
+          imgEl.src = cachedUrl;
+          if (fallbackNote) {
+            showMessage('practice-status', fallbackNote);
+          } else {
+            clearProcessingMessage();
+          }
+          return;
+        }
+
+        // Show original photo briefly when switching to a different uncached image so the previous page never lingers
+        if (imgEl.getAttribute('data-img-id') !== item.id) {
+          imgEl.setAttribute('data-img-id', item.id);
+          imgEl.setAttribute('data-render-key', item.id + '|original');
+          imgEl.src = item.dataUrl;
+        }
+
+        var reqId = ++styleReqToken;
+        showMessage('practice-status', 'Processing...');
+
+        // Yield briefly so the e-ink browser paints 'Processing...' before pixel operations run
+        setTimeout(function () {
+          if (reqId !== styleReqToken) return;
+          renderStyledDataUrl(item, style, thresh, function (err, url) {
+            if (reqId !== styleReqToken) return;
+            if (!library[currentIndex] || library[currentIndex].id !== item.id) return;
+            var activeImg = practiceMode === 'trace'
+              ? document.getElementById('trace-ref-img')
+              : document.getElementById('side-ref-img');
+            if (err || !url) {
+              showMessage('practice-status', err || 'Could not process image style.');
+              activeImg.setAttribute('data-img-id', item.id);
+              activeImg.setAttribute('data-render-key', item.id + '|original');
+              activeImg.src = item.dataUrl;
+              return;
+            }
+            if (fallbackNote) {
+              showMessage('practice-status', fallbackNote);
+            } else {
+              clearProcessingMessage();
+            }
+            activeImg.setAttribute('data-img-id', item.id);
+            activeImg.setAttribute('data-render-key', renderKey);
+            activeImg.src = url;
+          });
+        }, 20);
+      }
+
+      function setItemStyle(newStyle) {
+        if (library.length === 0) return;
+        var item = library[currentIndex];
+        var norm = normalizeStyle(newStyle);
+        if (normalizeStyle(item.style) === norm) return;
+        item.style = norm;
+        if (norm === 'line-sketch' && typeof item.lineThreshold !== 'number') {
+          item.lineThreshold = DEFAULT_LINE_THRESHOLD;
+        }
+        var saved = saveLibrary();
+        updateStyleButtons();
+        applyPracticeImage(item, saved ? null : 'Could not save style setting (storage full).');
+      }
+
+      function stepLineThreshold(delta) {
+        if (library.length === 0) return;
+        var item = library[currentIndex];
+        var cur = normalizeThreshold(item.lineThreshold);
+        var idx = getThresholdIndex(cur);
+        var nextIdx = Math.max(0, Math.min(LINE_THRESHOLDS.length - 1, idx + delta));
+        if (nextIdx === idx && cur === LINE_THRESHOLDS[nextIdx]) return;
+        item.lineThreshold = LINE_THRESHOLDS[nextIdx];
+        var saved = saveLibrary();
+        updateStyleButtons();
+        applyPracticeImage(item, saved ? null : 'Could not save edge setting (storage full).');
       }
 
       function applyGridState() {
@@ -1621,13 +2161,13 @@
             evt.preventDefault();
           });
 
-          function finishPointerStroke(evt) {
+          var finishPointerStroke = function (evt) {
             if (evt.pointerId !== activePointerId) return;
             try {
               canvas.releasePointerCapture(evt.pointerId);
             } catch (e) {}
             endStroke();
-          }
+          };
 
           canvas.addEventListener('pointerup', finishPointerStroke);
           canvas.addEventListener('pointercancel', finishPointerStroke);
@@ -1813,6 +2353,8 @@
                   name: imgName,
                   dataUrl: img.dataUrl,
                   size: size,
+                  style: normalizeStyle(img.style),
+                  lineThreshold: normalizeThreshold(img.lineThreshold),
                   createdAt: (typeof img.createdAt === 'number' && img.createdAt > 0) ? img.createdAt : Date.now()
                 });
                 added++;
@@ -1925,6 +2467,7 @@
             showMessage('library-status', 'Could not update browser storage while deleting.');
             return;
           }
+          clearImageCache(deleteTargetId);
           deleteTargetId = null;
           document.getElementById('delete-box').classList.add('hidden');
           renderLibrary();
@@ -1965,6 +2508,7 @@
             practiceMode = 'trace';
             activeStroke = null;
             activePointerId = null;
+            document.getElementById('clear-box').classList.add('hidden');
             renderPractice();
           }
         });
@@ -1973,8 +2517,29 @@
             practiceMode = 'side';
             activeStroke = null;
             activePointerId = null;
+            document.getElementById('clear-box').classList.add('hidden');
             renderPractice();
           }
+        });
+
+        // Style controls
+        document.getElementById('btn-style-original').addEventListener('click', function () {
+          setItemStyle('original');
+        });
+        document.getElementById('btn-style-color-sketch').addEventListener('click', function () {
+          setItemStyle('color-sketch');
+        });
+        document.getElementById('btn-style-line-sketch').addEventListener('click', function () {
+          setItemStyle('line-sketch');
+        });
+        document.getElementById('btn-style-bw').addEventListener('click', function () {
+          setItemStyle('bw');
+        });
+        document.getElementById('btn-edge-minus').addEventListener('click', function () {
+          stepLineThreshold(-1);
+        });
+        document.getElementById('btn-edge-plus').addEventListener('click', function () {
+          stepLineThreshold(1);
         });
 
         // Reference controls (lightweight updates without re-decoding image or wiping strokes)
