@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>简笔画临摹 · 墨水屏版</title>
+  <title>Simple Sketch Tracing · E-Ink</title>
   <style>
-    /* 全局重置与墨水屏纯黑白高对比基础样式 */
+    /* Global reset and pure black-and-white high-contrast e-ink base styles */
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      /* 严格禁止一切动画、过渡与阴影 */
+      /* Strictly disable all animations, transitions, and shadows */
       transition: none !important;
       animation: none !important;
       box-shadow: none !important;
@@ -20,7 +20,7 @@
     html, body {
       background-color: #ffffff;
       color: #000000;
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       font-size: 20px;
       line-height: 1.5;
       -webkit-font-smoothing: none;
@@ -33,7 +33,7 @@
       min-height: 100vh;
     }
 
-    /* 视图控制：一次只显示一页 */
+    /* View control: show only one page at a time */
     .view {
       display: none;
     }
@@ -41,7 +41,7 @@
       display: block;
     }
 
-    /* 标题与文本 */
+    /* Headings and text */
     h1 {
       font-size: 36px;
       font-weight: bold;
@@ -76,7 +76,7 @@
       background-color: #ffffff;
     }
 
-    /* 大按钮：高度至少 60px，字号至少 20px，2px 以上粗边框 */
+    /* Large buttons: min-height 60px, font-size >= 20px, thick border */
     button, .btn-link {
       display: inline-flex;
       align-items: center;
@@ -138,7 +138,7 @@
       min-width: 120px;
     }
 
-    /* 边框卡片 */
+    /* Bordered card */
     .box {
       border: 3px solid #000000;
       padding: 18px;
@@ -146,7 +146,7 @@
       background-color: #ffffff;
     }
 
-    /* 首页统计栏 */
+    /* Home stats bar */
     .stats-bar {
       display: flex;
       border: 3px solid #000000;
@@ -176,7 +176,7 @@
       margin-top: 4px;
     }
 
-    /* 列表项（全部题目 & 我的记录） */
+    /* List items (All Topics & My Records) */
     .list-container {
       border-top: 3px solid #000000;
       margin-bottom: 20px;
@@ -219,7 +219,7 @@
       font-size: 22px;
     }
 
-    /* 难度筛选按钮组 */
+    /* Difficulty filter button group */
     .filter-group {
       display: flex;
       flex-wrap: wrap;
@@ -229,7 +229,7 @@
 
     .filter-btn {
       flex: 1 1 22%;
-      min-width: 100px;
+      min-width: 110px;
       padding: 10px 8px;
       font-size: 20px;
       min-height: 60px;
@@ -241,7 +241,7 @@
       color: #ffffff;
     }
 
-    /* 临摹页：参考图区域 */
+    /* Copying mode: reference image area */
     .ref-container {
       border: 3px solid #000000;
       background-color: #ffffff;
@@ -269,17 +269,17 @@
       margin: 0 auto;
       max-width: none;
       height: auto;
-      /* 墨水屏适配：强制转灰度并加强对比度 */
+      /* E-ink optimization: force grayscale and boost contrast */
       filter: grayscale(100%) contrast(180%);
       -webkit-filter: grayscale(100%) contrast(180%);
     }
 
-    /* 隐藏原生 file input */
+    /* Hidden native file input */
     .hidden-file-input {
       display: none;
     }
 
-    /* 步骤区 */
+    /* Steps section */
     .step-box {
       border: 3px solid #000000;
       padding: 18px;
@@ -303,7 +303,7 @@
       min-height: 72px;
     }
 
-    /* 头部导航行 */
+    /* Header navigation row */
     .header-nav {
       display: flex;
       justify-content: space-between;
@@ -316,7 +316,7 @@
       min-width: 120px;
     }
 
-    /* 提示消息框（替代 alert） */
+    /* Inline message box (replaces alert) */
     .inline-message {
       border: 3px solid #000000;
       padding: 16px;
@@ -326,7 +326,7 @@
       background-color: #ffffff;
     }
 
-    /* 批量导入页样式 */
+    /* Batch import page styles */
     .batch-item {
       border: 3px solid #000000;
       padding: 16px;
@@ -390,7 +390,7 @@
       display: none !important;
     }
 
-    /* 底部安全留白 */
+    /* Bottom safe spacing */
     .bottom-space {
       height: 32px;
     }
@@ -399,184 +399,184 @@
 <body>
   <div class="app-container">
 
-    <!-- 视图 1：首页 -->
+    <!-- View 1: Home -->
     <section id="view-home" class="view active">
-      <h1>简笔画临摹</h1>
+      <h1>Simple Sketch Tracing</h1>
       <p id="home-date" class="subtitle"></p>
 
       <div class="box">
-        <div class="meta-text">今日题目</div>
+        <div class="meta-text">Today's Topic</div>
         <h2 id="home-today-title"></h2>
         <div id="home-today-meta" class="meta-text"></div>
       </div>
 
-      <button id="btn-start-today" class="primary btn-block">开始临摹</button>
+      <button id="btn-start-today" class="primary btn-block">Start Drawing</button>
       <div class="btn-row">
-        <button id="btn-swap-today">换一个</button>
-        <button id="btn-go-all">全部题目</button>
+        <button id="btn-swap-today">Swap Topic</button>
+        <button id="btn-go-all">All Topics</button>
       </div>
-      <button id="btn-go-records" class="btn-block">我的记录</button>
-      <button id="btn-go-batch" class="btn-block">批量导入素材</button>
-      <button id="btn-go-backup" class="btn-block">备份与恢复</button>
+      <button id="btn-go-records" class="btn-block">My Records</button>
+      <button id="btn-go-batch" class="btn-block">Batch Import Images</button>
+      <button id="btn-go-backup" class="btn-block">Backup &amp; Restore</button>
 
       <div class="stats-bar">
         <div class="stat-item">
           <span id="home-total-count" class="stat-num">0</span>
-          <span class="stat-label">累计画了（幅）</span>
+          <span class="stat-label">Total Drawings</span>
         </div>
         <div class="stat-item">
           <span id="home-streak-count" class="stat-num">0</span>
-          <span class="stat-label">连续天数</span>
+          <span class="stat-label">Day Streak</span>
         </div>
       </div>
-      <div class="gentle-note">漏一天没关系，不用补。</div>
+      <div class="gentle-note">Missing a day is okay. No need to catch up.</div>
     </section>
 
-    <!-- 视图 2：全部题目页 -->
+    <!-- View 2: All Topics -->
     <section id="view-all" class="view">
       <div class="header-nav">
-        <button id="btn-all-back">返回</button>
+        <button id="btn-all-back">Back</button>
       </div>
-      <h1>全部题目</h1>
+      <h1>All Topics</h1>
 
       <div class="filter-group" id="difficulty-filters">
-        <button class="filter-btn" data-diff="全部">全部</button>
-        <button class="filter-btn" data-diff="轻松">轻松</button>
-        <button class="filter-btn" data-diff="刚刚好">刚刚好</button>
-        <button class="filter-btn" data-diff="挑战一点">挑战一点</button>
+        <button class="filter-btn" data-diff="All">All</button>
+        <button class="filter-btn" data-diff="Easy">Easy</button>
+        <button class="filter-btn" data-diff="Just right">Just right</button>
+        <button class="filter-btn" data-diff="A little challenge">A little challenge</button>
       </div>
 
       <div id="all-topics-list" class="list-container"></div>
     </section>
 
-    <!-- 视图 3：临摹模式 -->
+    <!-- View 3: Copying Mode -->
     <section id="view-draw" class="view">
       <div class="header-nav">
-        <button id="btn-draw-back">返回</button>
-        <button id="btn-draw-done" class="primary">画完了</button>
+        <button id="btn-draw-back">Back</button>
+        <button id="btn-draw-done" class="primary">I'm Done</button>
       </div>
 
       <h1 id="draw-title"></h1>
       <div id="draw-meta" class="meta-text"></div>
 
-      <!-- 打卡完成后的温和提示 -->
+      <!-- Gentle confirmation after check-in -->
       <div id="draw-done-banner" class="inline-message hidden">
         <div id="draw-done-text" style="margin-bottom: 12px;"></div>
-        <button id="btn-done-go-home" class="primary btn-block" style="margin-bottom: 0;">返回首页</button>
+        <button id="btn-done-go-home" class="primary btn-block" style="margin-bottom: 0;">Back to Home</button>
       </div>
 
-      <!-- 参考图区域 -->
+      <!-- Reference image area -->
       <div id="ref-container" class="ref-container">
         <div id="ref-empty" class="ref-empty">
-          还没有参考图
+          No reference image yet
         </div>
-        <img id="ref-image" class="ref-image hidden" alt="参考图">
+        <img id="ref-image" class="ref-image hidden" alt="Reference image">
       </div>
 
-      <!-- 参考图操作按钮 -->
+      <!-- Reference image actions -->
       <div class="btn-row">
-        <button id="btn-upload-ref">上传参考图</button>
-        <button id="btn-delete-ref" class="hidden">删除参考图</button>
-        <a id="btn-author-link" class="btn-link hidden" target="_blank" rel="noopener noreferrer">看原作者手绘</a>
+        <button id="btn-upload-ref">Upload Reference</button>
+        <button id="btn-delete-ref" class="hidden">Delete Reference</button>
+        <a id="btn-author-link" class="btn-link hidden" target="_blank" rel="noopener noreferrer">View Original Sketch</a>
       </div>
       <input type="file" id="ref-file-input" class="hidden-file-input" accept="image/*">
 
-      <!-- 缩放控制按钮（有图时可用） -->
+      <!-- Zoom controls (shown when an image is present) -->
       <div class="btn-row" id="zoom-controls">
-        <button id="btn-zoom-out">缩小</button>
-        <button id="btn-zoom-reset">原大小 (100%)</button>
-        <button id="btn-zoom-in">放大</button>
+        <button id="btn-zoom-out">Zoom Out</button>
+        <button id="btn-zoom-reset">Original (100%)</button>
+        <button id="btn-zoom-in">Zoom In</button>
       </div>
 
-      <!-- 提示消息（如存储失败） -->
+      <!-- Error message (e.g., storage failure) -->
       <div id="draw-error-msg" class="inline-message hidden"></div>
 
-      <!-- 步骤区 -->
+      <!-- Step-by-step instructions -->
       <div class="step-box">
-        <div id="step-counter" class="step-counter">第 1 / 共 4 步</div>
+        <div id="step-counter" class="step-counter">Step 1 of 4</div>
         <div id="step-text" class="step-text"></div>
       </div>
 
       <div class="btn-row">
-        <button id="btn-step-prev">上一步</button>
-        <button id="btn-step-next">下一步</button>
+        <button id="btn-step-prev">Previous Step</button>
+        <button id="btn-step-next">Next Step</button>
       </div>
     </section>
 
-    <!-- 视图 4：我的记录页 -->
+    <!-- View 4: My Records -->
     <section id="view-records" class="view">
       <div class="header-nav">
-        <button id="btn-records-back">返回</button>
+        <button id="btn-records-back">Back</button>
       </div>
-      <h1>我的记录</h1>
+      <h1>My Records</h1>
 
       <div class="stats-bar">
         <div class="stat-item">
           <span id="records-total-count" class="stat-num">0</span>
-          <span class="stat-label">累计幅数</span>
+          <span class="stat-label">Total Drawings</span>
         </div>
         <div class="stat-item">
           <span id="records-streak-count" class="stat-num">0</span>
-          <span class="stat-label">连续天数</span>
+          <span class="stat-label">Day Streak</span>
         </div>
       </div>
-      <div class="gentle-note">漏一天没关系，不用补。</div>
+      <div class="gentle-note">Missing a day is okay. No need to catch up.</div>
 
       <div id="records-list" class="list-container"></div>
     </section>
 
-    <!-- 视图 5：批量导入素材页 -->
+    <!-- View 5: Batch Import Images -->
     <section id="view-batch" class="view">
       <div class="header-nav">
-        <button id="btn-batch-back">返回</button>
+        <button id="btn-batch-back">Back</button>
       </div>
-      <h1>批量导入素材</h1>
+      <h1>Batch Import Images</h1>
 
-      <button id="btn-batch-select" class="primary btn-block">选择多张图片</button>
+      <button id="btn-batch-select" class="primary btn-block">Select Multiple Images</button>
       <input type="file" id="batch-file-input" class="hidden-file-input" accept="image/*" multiple>
 
       <div id="batch-status-msg" class="inline-message hidden">
         <div id="batch-status-text"></div>
-        <button id="btn-batch-done-home" class="primary btn-block hidden" style="margin-top: 12px; margin-bottom: 0;">返回首页</button>
+        <button id="btn-batch-done-home" class="primary btn-block hidden" style="margin-top: 12px; margin-bottom: 0;">Back to Home</button>
       </div>
 
       <div id="batch-list"></div>
 
-      <button id="btn-batch-save" class="primary btn-block hidden">保存全部</button>
+      <button id="btn-batch-save" class="primary btn-block hidden">Save All</button>
     </section>
 
-    <!-- 视图 6：备份与恢复页 -->
+    <!-- View 6: Backup & Restore -->
     <section id="view-backup" class="view">
       <div class="header-nav">
-        <button id="btn-backup-back">返回</button>
+        <button id="btn-backup-back">Back</button>
       </div>
-      <h1>备份与恢复</h1>
+      <h1>Backup &amp; Restore</h1>
 
       <div id="backup-status-msg" class="inline-message hidden">
         <div id="backup-status-text"></div>
-        <button id="btn-backup-done-home" class="primary btn-block hidden" style="margin-top: 12px; margin-bottom: 0;">返回首页</button>
+        <button id="btn-backup-done-home" class="primary btn-block hidden" style="margin-top: 12px; margin-bottom: 0;">Back to Home</button>
       </div>
 
       <div class="box">
-        <h2>导出备份</h2>
-        <p class="meta-text">备份文件会下载到浏览器的下载目录，请妥善保存。</p>
-        <button id="btn-backup-export" class="primary btn-block" style="margin-bottom: 0;">导出备份</button>
+        <h2>Export Backup</h2>
+        <p class="meta-text">The backup file will be saved to your browser's download folder. Please keep it safe.</p>
+        <button id="btn-backup-export" class="primary btn-block" style="margin-bottom: 0;">Export Backup</button>
       </div>
 
       <div class="box">
-        <h2>导入备份</h2>
-        <p class="meta-text">选择之前导出的 JSON 备份文件，校验后可预览并合并导入。</p>
-        <button id="btn-backup-import" class="btn-block" style="margin-bottom: 0;">导入备份</button>
+        <h2>Import Backup</h2>
+        <p class="meta-text">Choose a previously exported JSON backup file to validate, preview, and merge.</p>
+        <button id="btn-backup-import" class="btn-block" style="margin-bottom: 0;">Import Backup</button>
         <input type="file" id="backup-file-input" class="hidden-file-input" accept=".json,application/json">
       </div>
 
-      <!-- 导入预览与确认区 -->
+      <!-- Import preview and confirmation box -->
       <div id="backup-preview-box" class="box hidden">
-        <h2>确认导入</h2>
+        <h2>Confirm Import</h2>
         <p id="backup-preview-text" class="meta-text"></p>
         <div class="btn-row" style="margin-bottom: 0;">
-          <button id="btn-backup-confirm" class="primary">合并导入</button>
-          <button id="btn-backup-cancel">取消</button>
+          <button id="btn-backup-confirm" class="primary">Merge &amp; Import</button>
+          <button id="btn-backup-cancel">Cancel</button>
         </div>
       </div>
     </section>
@@ -589,187 +589,187 @@
       'use strict';
 
       // ==========================================
-      // 1. 内置题库（12道题）
+      // 1. Built-in Topics (12 topics, original IDs preserved)
       // ==========================================
       var TOPICS = [
         {
           id: 1,
-          title: '跳舞的火柴人小女孩',
-          category: '人物',
-          difficulty: '轻松',
+          title: 'Dancing Stick-Figure Girl',
+          category: 'People',
+          difficulty: 'Easy',
           minutes: 3,
           authorUrl: 'https://xhslink.com/o/33qQ9n9nyYs',
           steps: [
-            '先在纸张中上方画一个圆圆的脑袋，留出上方画头发的位置。',
-            '在脑袋下方画一个三角形的连衣裙，作为身体的主要形状。',
-            '从裙摆下方画出两条微微弯曲、像在迈步跳舞的腿，末端加上小脚。',
-            '从三角形顶端两侧伸出两条向上扬起或展开的手臂，画出挥舞的姿态。',
-            '最后在脑袋两侧加上两只小辫子或马尾，点上两只眼睛和弯弯的笑嘴。'
+            'Draw a round head slightly above the center, leaving room on top for hair.',
+            'Under the head, draw a triangle dress as the main shape of the body.',
+            'From the bottom of the dress, draw two slightly bent legs mid-step and add small feet.',
+            'From both sides of the top of the triangle, extend two arms raised up or spread out.',
+            'Finish by adding pigtails or a ponytail on the sides, two dots for eyes, and a curved smile.'
           ]
         },
         {
           id: 2,
-          title: '眨眼的小女孩',
-          category: '人物',
-          difficulty: '轻松',
+          title: 'Winking Girl',
+          category: 'People',
+          difficulty: 'Easy',
           minutes: 3,
           authorUrl: 'https://xhslink.com/o/33qQ9n9nyYs',
           steps: [
-            '先画一个略微扁圆的脸庞轮廓，留出顶部画刘海和头发。',
-            '画出整齐的刘海和两侧垂下来的短发或长发，包住脸蛋。',
-            '在脸中央偏下位置，左眼画一个小圆点，右眼画一条弯弯的弧线表示眨眼。',
-            '在两眼下方中间画一个小小的弧线嘴巴，脸颊两侧各画一个小椭圆腮红。',
-            '在头部下方画一个简短的脖子和圆领上衣的肩线。'
+            'Draw a slightly flattened oval for the face, leaving space at the top for bangs and hair.',
+            'Draw neat bangs and hair hanging down on both sides to frame the cheeks.',
+            'Slightly below the middle of the face, draw a small dot for the left eye and a curved line for the winking right eye.',
+            'Draw a tiny curved smile between and below the eyes, plus two small oval blush marks on the cheeks.',
+            'Under the head, draw a short neck and the shoulder line of a round-neck shirt.'
           ]
         },
         {
           id: 3,
-          title: '小羊和福字',
-          category: '小动物',
-          difficulty: '刚刚好',
+          title: 'Little Sheep & Good Fortune',
+          category: 'Animals',
+          difficulty: 'Just right',
           minutes: 8,
           authorUrl: 'https://xhslink.com/o/7K9YvIB6ZaZ',
           steps: [
-            '先在画面中间偏下画一朵云朵形的大圈，作为小羊蓬松的身体。',
-            '在身体上方画一个椭圆小羊头，头顶加一撮小卷毛，两侧各画一只下垂的耳朵。',
-            '在脸部画两只圆圆的小眼睛、一个倒三角小鼻子和微笑的嘴。',
-            '在云朵身体下方画出四条短小的腿和四个小羊蹄。',
-            '在小羊身旁或头顶上方画一个菱形方框，里面稳稳地写上一个“福”字。'
+            'Draw a large cloud-like puff slightly below center for the sheep’s fluffy body.',
+            'Above the body, draw an oval head with a little curl on top and two drooping ears on the sides.',
+            'Add two small round eyes, a tiny upside-down triangle nose, and a gentle smile.',
+            'Under the cloud body, draw four short legs with little hooves.',
+            'Beside or above the sheep, draw a diamond frame and write the Chinese character for good fortune ("Fu") or a lucky star inside.'
           ]
         },
         {
           id: 4,
-          title: '冬至饺子',
-          category: '食物',
-          difficulty: '刚刚好',
+          title: 'Winter Solstice Dumplings',
+          category: 'Food',
+          difficulty: 'Just right',
           minutes: 6,
           authorUrl: 'https://xhslink.com/o/7K9YvIB6ZaZ',
           steps: [
-            '先画一个扁扁的椭圆作为盘子，注意留出里面放饺子的空间。',
-            '在盘子里先画一个半圆形的饺子轮廓，鼓鼓的肚子朝下，波浪边朝上。',
-            '沿着第一个饺子的上边缘，画一排短小的弧线，做出手工捏的褶子。',
-            '在它旁边和后方再叠画两三个饺子，注意遮挡关系让盘子显得饱满。',
-            '最后在饺子上方画几条轻轻弯曲的竖线，表示热腾腾的蒸汽。'
+            'Draw a flat oval for the plate, leaving room inside for the dumplings.',
+            'Inside the plate, draw a crescent-shaped dumpling with a plump belly facing down.',
+            'Along the top edge of the dumpling, add a row of short curved lines for the pleated folds.',
+            'Overlap two or three more dumplings beside and behind it so the plate looks full.',
+            'Draw a few gently wavy vertical lines above the dumplings for warm steam.'
           ]
         },
         {
           id: 5,
-          title: '圆圆的小猫',
-          category: '小动物',
-          difficulty: '轻松',
+          title: 'Chubby Little Cat',
+          category: 'Animals',
+          difficulty: 'Easy',
           minutes: 5,
           steps: [
-            '先画一个大大的圆作为小猫圆滚滚的身体和脑袋的整体轮廓。',
-            '在圆的顶部左右两边各画一个三角形的猫耳朵，里面再画一个小三角。',
-            '在圆的上半部分画两只圆圆的眼睛、一个小倒三角鼻子和“w”形小嘴。',
-            '在脸颊两侧各画三根短短的胡须，再在底部画出两只向前伸的小爪子和一条弯尾巴。'
+            'Draw one big round circle as the overall outline of the cat’s head and chubby body.',
+            'On the top left and right of the circle, add two triangle ears with smaller triangles inside.',
+            'In the upper half, draw two round eyes, a tiny upside-down triangle nose, and a "w"-shaped mouth.',
+            'Add three short whiskers on each cheek, two little paws in front, and a curved tail at the side.'
           ]
         },
         {
           id: 6,
-          title: '带笑脸的小花',
-          category: '植物',
-          difficulty: '轻松',
+          title: 'Smiling Little Flower',
+          category: 'Plants',
+          difficulty: 'Easy',
           minutes: 4,
           steps: [
-            '先在纸张中上方画一个圆，作为小花的花心。',
-            '绕着花心均匀地画出五到六个大大的半圆形花瓣，首尾相连。',
-            '从花朵底部向下画一条微微弯曲的竖线作为花茎，左右各画一片椭圆形叶子。',
-            '最后在花心的圆里点上两只小眼睛，画一个大大的弯弯笑脸。'
+            'Draw a circle in the upper-middle area for the center of the flower.',
+            'Around the center, draw five or six large rounded petals touching side by side.',
+            'From the bottom of the flower, draw a gently curved stem with one oval leaf on each side.',
+            'Finish by drawing two small eyes and a big happy smile inside the center circle.'
           ]
         },
         {
           id: 7,
-          title: '围围巾的小企鹅',
-          category: '小动物',
-          difficulty: '刚刚好',
+          title: 'Penguin in a Scarf',
+          category: 'Animals',
+          difficulty: 'Just right',
           minutes: 8,
           steps: [
-            '先画一个上窄下宽的鸡蛋形，作为小企鹅胖胖的身体。',
-            '在蛋形里面偏下画一个大大的心形或倒U形，区分出企鹅白色的肚皮。',
-            '在企鹅脖子位置画一条横着的粗长条围巾，在一侧画出垂下来的两条围巾尾。',
-            '在头部画两只圆圆的小眼睛和一个三角形的小嘴巴，两侧画出两只小翅膀。',
-            '最后在身体最底部画出两只扁扁的小脚蹼，再给围巾加上几道竖条纹。'
+            'Draw an egg shape that is narrower at the top and wider at the bottom for the penguin’s body.',
+            'Inside the lower half, draw a large heart or inverted U-shape to separate the white belly.',
+            'Across the neck, draw a thick horizontal band for the scarf and two hanging ends on one side.',
+            'Add two round eyes, a small triangle beak, and two little flippers on the sides.',
+            'Draw two flat webbed feet at the very bottom and add a few stripes on the scarf.'
           ]
         },
         {
           id: 8,
-          title: '抱胡萝卜的小兔子',
-          category: '小动物',
-          difficulty: '刚刚好',
+          title: 'Bunny Holding a Carrot',
+          category: 'Animals',
+          difficulty: 'Just right',
           minutes: 7,
           steps: [
-            '先画一个圆圆的兔头，再在头顶画出两只长长的、微微向两边斜的兔耳朵。',
-            '在头部下方画一个略胖的梨形身体，在胸前先画一个斜放的大三角形作为胡萝卜。',
-            '在胡萝卜顶部画出几片短短的叶子，然后画两只小短手从身体两侧环抱住胡萝卜。',
-            '在身体底部画出两只圆圆的小脚，并在小兔脸颊上画两只眼睛、小鼻子和“Y”字嘴。'
+            'Draw a round bunny head, then add two long ears tilting slightly outward on top.',
+            'Under the head, draw a slightly plump pear-shaped body and a tilted triangle on the chest for the carrot.',
+            'Draw a few short leaves on top of the carrot, then two little arms hugging around it.',
+            'Add two round feet at the bottom, and draw two eyes, a tiny nose, and a "Y"-shaped mouth on the face.'
           ]
         },
         {
           id: 9,
-          title: '一杯热可可',
-          category: '日常小物',
-          difficulty: '轻松',
+          title: 'Cup of Hot Cocoa',
+          category: 'Everyday Objects',
+          difficulty: 'Easy',
           minutes: 4,
           steps: [
-            '先画一个开口略宽的扁椭圆，作为马克杯的杯口。',
-            '从杯口两侧向下画出略微收窄的杯身竖线，底部用一条弧线连起来。',
-            '在杯身右侧画一个半圆形的杯把，注意画出把手的粗细。',
-            '在杯口里面画出两三颗方圆的小棉花糖，杯口上方画两条弯弯的热气线。'
+            'Draw a slightly wide flat oval for the rim of the mug.',
+            'From both sides of the rim, draw lines tapering gently downward and connect them with a curved bottom.',
+            'On the right side of the mug, draw a semi-circular handle with a bit of thickness.',
+            'Inside the rim, draw two or three puffy marshmallows and add two wavy steam lines above.'
           ]
         },
         {
           id: 10,
-          title: '小房子和烟囱',
-          category: '小场景',
-          difficulty: '刚刚好',
+          title: 'Little House & Chimney',
+          category: 'Mini Scenes',
+          difficulty: 'Just right',
           minutes: 7,
           steps: [
-            '先在画面下方画一个长方形，作为小房子的墙体。',
-            '在长方形上方画一个略宽于墙体的三角形，作为斜斜的屋顶。',
-            '在屋顶一侧画一个小长方形作为烟囱，烟囱顶上画几朵轻轻飘起的圆圈小烟。',
-            '在墙体中央偏下画一扇拱形的小门，加上一个圆圆的小门把手。',
-            '最后在门旁画一扇正方形小窗户，里面画一个“田”字格窗框。'
+            'Draw a rectangle in the lower half of the paper for the walls of the house.',
+            'On top of the rectangle, draw a slightly wider triangle for the sloped roof.',
+            'On one side of the roof, draw a small rectangle for the chimney with a few tiny puffs of smoke rising.',
+            'In the lower center of the wall, draw an arched door with a small round doorknob.',
+            'Finish by adding a square window beside the door with a cross frame inside.'
           ]
         },
         {
           id: 11,
-          title: '向日葵',
-          category: '植物',
-          difficulty: '挑战一点',
+          title: 'Sunflower',
+          category: 'Plants',
+          difficulty: 'A little challenge',
           minutes: 10,
           steps: [
-            '先在画面上方画一个较大的圆形，作为向日葵的花盘。',
-            '绕着花盘画满一圈尖尖的长椭圆形花瓣，注意花瓣之间留一点空隙。',
-            '在第一圈花瓣的缝隙后面，再补画第二圈花瓣，让向日葵看起来更饱满。',
-            '在花盘内部用交叉的斜线画出网格纹理，代表密密的葵花籽。',
-            '从花盘下方画出粗壮的花茎，左右两侧各画一片大大的心形带叶脉的叶子。'
+            'Draw a large circle near the top for the sunflower’s center disk.',
+            'Draw a ring of pointed, elongated oval petals around the disk, leaving slight gaps.',
+            'Behind the gaps of the first ring, add a second layer of petals so the flower looks full.',
+            'Fill the center disk with criss-crossing diagonal lines to show the sunflower seeds.',
+            'Draw a sturdy stem going down and add two large heart-shaped leaves with simple veins.'
           ]
         },
         {
           id: 12,
-          title: '树枝上的小鸟',
-          category: '小动物',
-          difficulty: '挑战一点',
+          title: 'Little Bird on a Branch',
+          category: 'Animals',
+          difficulty: 'A little challenge',
           minutes: 10,
           steps: [
-            '先从画面一侧斜着画一条稍微弯曲的粗树枝，在枝条旁添两三片小叶子。',
-            '在树枝上方画一个圆润的水滴形，作为小鸟圆鼓鼓的身体和头，尖端朝向一侧作尾巴。',
-            '在身体底部画出两只细细的小鸟腿，每只脚用三根短线抓住树枝。',
-            '在头部前方画一个尖尖的小三角形嘴巴，点上一只圆圆的明亮眼睛。',
-            '最后在身体中间画一只折叠的半圆形小翅膀，用几条弧线画出羽毛的层次。'
+            'Draw a slightly curved thick branch slanting across from one side, and add two or three small leaves.',
+            'Above the branch, draw a plump teardrop shape for the bird’s body and head, pointing outward for the tail.',
+            'At the bottom of the body, draw two thin legs with three short toes gripping the branch.',
+            'At the front of the head, add a sharp little triangle beak and a bright round eye.',
+            'Draw a folded semi-circular wing in the middle of the body with a few curved lines for feathers.'
           ]
         }
       ];
 
       // ==========================================
-      // 2. 存储键名与状态变量
+      // 2. Storage Keys (preserved) & State Variables
       // ==========================================
       var STORAGE_KEYS = {
-        records: 'eink_sketch_records_v1',     // 数组：[{ date: 'YYYY-MM-DD', topicId: 1, title: '...' }]
-        refs: 'eink_sketch_refs_v1',           // 对象：{ [topicId]: 'data:image/jpeg;base64,...' }
-        filter: 'eink_sketch_filter_v1',       // 字符串：'全部' | '轻松' | '刚刚好' | '挑战一点'
-        todaySwap: 'eink_sketch_today_swap_v1' // 对象：{ date: 'YYYY-MM-DD', topicId: 2 }
+        records: 'eink_sketch_records_v1',     // Array: [{ date: 'YYYY-MM-DD', topicId: 1, title: '...' }]
+        refs: 'eink_sketch_refs_v1',           // Object: { [topicId]: 'data:image/jpeg;base64,...' }
+        filter: 'eink_sketch_filter_v1',       // String: 'All' | 'Easy' | 'Just right' | 'A little challenge'
+        todaySwap: 'eink_sketch_today_swap_v1' // Object: { date: 'YYYY-MM-DD', topicId: 2 }
       };
 
       var ZOOM_LEVELS = [100, 150, 200, 300];
@@ -777,15 +777,15 @@
       var previousView = 'home';
       var currentTopic = null;
       var currentStepIndex = 0;
-      var currentZoomIndex = 0; // 默认 100%
-      var batchQueue = [];      // 批量导入队列：[{ id, file, thumbUrl, name, topicId }]
+      var currentZoomIndex = 0; // Default 100%
+      var batchQueue = [];      // Queue: [{ id, file, thumbUrl, name, topicId }]
       var batchNextId = 1;
       var isBatchSaving = false;
       var BACKUP_VERSION = 1;
       var pendingBackupData = null;
 
       // ==========================================
-      // 3. 日期与 localStorage 工具函数
+      // 3. Date & localStorage Helpers
       // ==========================================
       function getTodayStr() {
         var now = new Date();
@@ -799,8 +799,9 @@
 
       function getTodayDisplayStr() {
         var now = new Date();
-        var weekNames = ['日', '一', '二', '三', '四', '五', '六'];
-        return now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日 · 星期' + weekNames[now.getDay()];
+        var days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+        var months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+        return days[now.getDay()] + ', ' + months[now.getMonth()] + ' ' + now.getDate() + ', ' + now.getFullYear();
       }
 
       function readJSON(key, fallback) {
@@ -833,11 +834,15 @@
       function getFilter() {
         try {
           var val = localStorage.getItem(STORAGE_KEYS.filter);
-          if (val === '轻松' || val === '刚刚好' || val === '挑战一点' || val === '全部') {
+          if (val === 'Easy' || val === 'Just right' || val === 'A little challenge' || val === 'All') {
             return val;
           }
+          // Map any legacy Chinese filter values gracefully
+          if (val === '轻松') return 'Easy';
+          if (val === '刚刚好') return 'Just right';
+          if (val === '挑战一点') return 'A little challenge';
         } catch (e) {}
-        return '全部';
+        return 'All';
       }
 
       function setFilter(val) {
@@ -853,7 +858,7 @@
         return TOPICS[0];
       }
 
-      // 用日期字符串确定性选出一题
+      // Deterministically pick today's topic based on the date string
       function getDeterministicTodayTopic(dateStr) {
         var hash = 0;
         for (var i = 0; i < dateStr.length; i++) {
@@ -889,12 +894,11 @@
         renderHome();
       }
 
-      // 计算累计幅数与连续天数
+      // Calculate total drawings and day streak
       function calcStats() {
         var records = getRecords();
         var total = records.length;
 
-        // 提取去重后的日期集合
         var dateMap = {};
         for (var i = 0; i < records.length; i++) {
           if (records[i].date) {
@@ -904,7 +908,6 @@
 
         var streak = 0;
         var checkDate = new Date();
-        // 辅助格式化函数
         function fmt(d) {
           var y = d.getFullYear();
           var m = String(d.getMonth() + 1);
@@ -916,7 +919,7 @@
 
         var todayStr = fmt(checkDate);
         if (!dateMap[todayStr]) {
-          // 如果今天还没画，从昨天开始算连续天数（温和展示）
+          // If not drawn yet today, count streak starting from yesterday
           checkDate.setDate(checkDate.getDate() - 1);
         }
 
@@ -929,7 +932,7 @@
       }
 
       // ==========================================
-      // 4. 视图切换
+      // 4. View Switching
       // ==========================================
       function showView(name) {
         if (name !== currentView) {
@@ -954,14 +957,14 @@
       }
 
       // ==========================================
-      // 5. 渲染各视图
+      // 5. Render Views
       // ==========================================
       function renderHome() {
         document.getElementById('home-date').textContent = getTodayDisplayStr();
         var topic = getTodayTopic();
         document.getElementById('home-today-title').textContent = topic.title;
         document.getElementById('home-today-meta').textContent =
-          topic.category + ' · ' + topic.difficulty + ' · 约 ' + topic.minutes + ' 分钟';
+          topic.category + ' · ' + topic.difficulty + ' · ~' + topic.minutes + ' min';
 
         var stats = calcStats();
         document.getElementById('home-total-count').textContent = String(stats.total);
@@ -985,7 +988,7 @@
 
         var filtered = [];
         for (var j = 0; j < TOPICS.length; j++) {
-          if (currentFilter === '全部' || TOPICS[j].difficulty === currentFilter) {
+          if (currentFilter === 'All' || TOPICS[j].difficulty === currentFilter) {
             filtered.push(TOPICS[j]);
           }
         }
@@ -993,7 +996,7 @@
         if (filtered.length === 0) {
           var emptyDiv = document.createElement('div');
           emptyDiv.className = 'record-row';
-          emptyDiv.textContent = '这个难度下暂时没有题目。';
+          emptyDiv.textContent = 'No topics found for this difficulty.';
           listEl.appendChild(emptyDiv);
           return;
         }
@@ -1004,7 +1007,7 @@
             rowBtn.className = 'list-row';
             rowBtn.innerHTML =
               '<span class="list-row-title">' + escapeHtml(t.title) + '</span>' +
-              '<span class="list-row-meta">' + escapeHtml(t.difficulty) + ' · 约 ' + t.minutes + ' 分钟</span>';
+              '<span class="list-row-meta">' + escapeHtml(t.difficulty) + ' · ~' + t.minutes + ' min</span>';
             rowBtn.addEventListener('click', function () {
               openDrawView(t, 'all');
             });
@@ -1024,7 +1027,6 @@
 
         renderDrawView();
         showView('draw');
-        // 保持来源页面准确
         previousView = fromView || 'home';
       }
 
@@ -1033,9 +1035,9 @@
 
         document.getElementById('draw-title').textContent = currentTopic.title;
         document.getElementById('draw-meta').textContent =
-          currentTopic.difficulty + ' · 预计 ' + currentTopic.minutes + ' 分钟';
+          currentTopic.difficulty + ' · Est. ' + currentTopic.minutes + ' min';
 
-        // 原作者链接按钮
+        // Original author link button
         var authorBtn = document.getElementById('btn-author-link');
         if (currentTopic.authorUrl) {
           authorBtn.href = currentTopic.authorUrl;
@@ -1045,7 +1047,7 @@
           authorBtn.classList.add('hidden');
         }
 
-        // 参考图显示
+        // Reference image display
         var refs = getRefs();
         var dataUrl = refs[String(currentTopic.id)];
         var refEmpty = document.getElementById('ref-empty');
@@ -1076,7 +1078,7 @@
         var refImg = document.getElementById('ref-image');
         refImg.style.width = zoom + '%';
 
-        document.getElementById('btn-zoom-reset').textContent = '原大小 (' + zoom + '%)';
+        document.getElementById('btn-zoom-reset').textContent = 'Original (' + zoom + '%)';
         document.getElementById('btn-zoom-out').disabled = (currentZoomIndex <= 0);
         document.getElementById('btn-zoom-in').disabled = (currentZoomIndex >= ZOOM_LEVELS.length - 1);
       }
@@ -1085,7 +1087,7 @@
         if (!currentTopic) return;
         var totalSteps = currentTopic.steps.length;
         document.getElementById('step-counter').textContent =
-          '第 ' + (currentStepIndex + 1) + ' / 共 ' + totalSteps + ' 步';
+          'Step ' + (currentStepIndex + 1) + ' of ' + totalSteps;
         document.getElementById('step-text').textContent = currentTopic.steps[currentStepIndex];
 
         document.getElementById('btn-step-prev').disabled = (currentStepIndex <= 0);
@@ -1101,7 +1103,6 @@
         listEl.innerHTML = '';
 
         var records = getRecords().slice();
-        // 按日期倒序排列
         records.sort(function (a, b) {
           if (a.date < b.date) return 1;
           if (a.date > b.date) return -1;
@@ -1111,17 +1112,18 @@
         if (records.length === 0) {
           var emptyDiv = document.createElement('div');
           emptyDiv.className = 'record-row';
-          emptyDiv.textContent = '还没有记录，画完第一幅就会出现在这里。';
+          emptyDiv.textContent = 'No records yet. Your first finished drawing will appear here.';
           listEl.appendChild(emptyDiv);
           return;
         }
 
         for (var i = 0; i < records.length; i++) {
           var rec = records[i];
+          var displayTitle = rec.topicId ? findTopicById(rec.topicId).title : rec.title;
           var row = document.createElement('div');
           row.className = 'record-row';
           row.innerHTML =
-            '<strong>' + escapeHtml(rec.date) + '</strong>　' + escapeHtml(rec.title);
+            '<strong>' + escapeHtml(rec.date) + '</strong> &nbsp; ' + escapeHtml(displayTitle);
           listEl.appendChild(row);
         }
       }
@@ -1141,7 +1143,7 @@
       }
 
       // ==========================================
-      // 6. 图片上传与 canvas 压缩（最长边 1200px 以内）
+      // 6. Image Upload & Canvas Compression (max 1200px)
       // ==========================================
       function handleFileUpload(file) {
         if (!file || !currentTopic) return;
@@ -1170,40 +1172,38 @@
               canvas.width = w;
               canvas.height = h;
               var ctx = canvas.getContext('2d');
-              // 白底填充，避免透明 PNG 转 JPEG 变黑
               ctx.fillStyle = '#ffffff';
               ctx.fillRect(0, 0, w, h);
               ctx.drawImage(img, 0, 0, w, h);
 
-              // 转为压缩后的 JPEG dataURL 节省 localStorage 空间
               var compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
 
               var refs = getRefs();
               refs[String(currentTopic.id)] = compressedDataUrl;
               var ok = writeJSON(STORAGE_KEYS.refs, refs);
               if (!ok) {
-                showDrawError('存储空间不足，无法保存这张参考图。可以先删除旧图再试。');
+                showDrawError('Storage is full. Could not save this reference image. Try deleting an old image first.');
                 return;
               }
               currentZoomIndex = 0;
               renderDrawView();
             } catch (err) {
-              showDrawError('图片处理失败，请换一张图片试试。');
+              showDrawError('Failed to process image. Please try a different image.');
             }
           };
           img.onerror = function () {
-            showDrawError('无法读取这张图片，请确认是常见图片格式。');
+            showDrawError('Could not read this image. Please make sure it is a standard image format.');
           };
           img.src = evt.target.result;
         };
         reader.onerror = function () {
-          showDrawError('文件读取失败，请重试。');
+          showDrawError('Failed to read file. Please try again.');
         };
         reader.readAsDataURL(file);
       }
 
       // ==========================================
-      // 7. 打卡逻辑（同一天重复打卡同一题只记一次）
+      // 7. Check-in Logic (once per topic per day)
       // ==========================================
       function handleDoneDrawing() {
         if (!currentTopic) return;
@@ -1230,16 +1230,16 @@
         var banner = document.getElementById('draw-done-banner');
         var textEl = document.getElementById('draw-done-text');
         if (exists) {
-          textEl.textContent = '今天已经记过《' + currentTopic.title + '》了，慢慢享受画画就好。';
+          textEl.textContent = 'Already logged "' + currentTopic.title + '" today. Enjoy drawing at your own pace.';
         } else {
-          textEl.textContent = '画得很好，已经帮你记下今天的《' + currentTopic.title + '》。';
+          textEl.textContent = 'Nice work! Logged "' + currentTopic.title + '" for today.';
         }
         banner.classList.remove('hidden');
         window.scrollTo(0, 0);
       }
 
       // ==========================================
-      // 7.5 批量导入逻辑
+      // 7.5 Batch Import Logic
       // ==========================================
       function showBatchStatus(text, showHomeBtn) {
         var box = document.getElementById('batch-status-msg');
@@ -1276,7 +1276,7 @@
                 id: batchNextId++,
                 file: file,
                 thumbUrl: evt.target.result,
-                name: file.name || ('图片 ' + batchNextId),
+                name: file.name || ('Image ' + batchNextId),
                 topicId: ''
               });
               renderBatchView();
@@ -1287,7 +1287,7 @@
         }
 
         if (addedCount === 0) {
-          showBatchStatus('没有检测到有效的图片文件，请重新选择。', false);
+          showBatchStatus('No valid image files found. Please select again.', false);
         }
       }
 
@@ -1330,7 +1330,7 @@
             if (item.topicId && refs[String(item.topicId)]) {
               var warnEl = document.createElement('div');
               warnEl.className = 'batch-warning';
-              warnEl.textContent = '将覆盖已有参考图';
+              warnEl.textContent = 'Will overwrite existing image';
               info.appendChild(warnEl);
             }
 
@@ -1344,7 +1344,7 @@
 
             var optNone = document.createElement('option');
             optNone.value = '';
-            optNone.textContent = '不导入';
+            optNone.textContent = "Don't import";
             select.appendChild(optNone);
 
             for (var t = 0; t < TOPICS.length; t++) {
@@ -1366,7 +1366,7 @@
             var removeBtn = document.createElement('button');
             removeBtn.className = 'btn-block';
             removeBtn.style.marginBottom = '0';
-            removeBtn.textContent = '移除';
+            removeBtn.textContent = 'Remove';
             removeBtn.disabled = isBatchSaving;
             removeBtn.addEventListener('click', function () {
               var newQueue = [];
@@ -1414,11 +1414,11 @@
             var compressed = canvas.toDataURL('image/jpeg', 0.8);
             callback(null, compressed);
           } catch (err) {
-            callback('图片压缩失败');
+            callback('Failed to compress image');
           }
         };
         img.onerror = function () {
-          callback('图片读取失败');
+          callback('Failed to read image');
         };
         img.src = dataUrl;
       }
@@ -1434,7 +1434,7 @@
         }
 
         if (targets.length === 0) {
-          showBatchStatus('请先为至少一张图片选择对应的题目。', false);
+          showBatchStatus('Please select a topic for at least one image first.', false);
           window.scrollTo(0, 0);
           return;
         }
@@ -1452,13 +1452,13 @@
             isBatchSaving = false;
             batchQueue = [];
             renderBatchView();
-            showBatchStatus('已导入 ' + savedCount + ' 张参考图。', true);
+            showBatchStatus('Imported ' + savedCount + ' reference image' + (savedCount === 1 ? '' : 's') + '.', true);
             window.scrollTo(0, 0);
             return;
           }
 
           var item = targets[currentIndex];
-          showBatchStatus('正在保存 ' + (currentIndex + 1) + ' / ' + total, false);
+          showBatchStatus('Saving ' + (currentIndex + 1) + ' / ' + total, false);
 
           compressDataUrl(item.thumbUrl, function (err, compressed) {
             if (!err && compressed) {
@@ -1467,7 +1467,7 @@
               if (!ok) {
                 isBatchSaving = false;
                 renderBatchView();
-                showBatchStatus('存储空间不足，已保存 ' + savedCount + ' 张。可以先删除部分旧参考图再试。', true);
+                showBatchStatus('Storage is full. Saved ' + savedCount + ' image(s). Try deleting some old images first.', true);
                 window.scrollTo(0, 0);
                 return;
               }
@@ -1482,7 +1482,7 @@
       }
 
       // ==========================================
-      // 7.6 备份与恢复逻辑
+      // 7.6 Backup & Restore Logic
       // ==========================================
       function showBackupStatus(text, showHomeBtn) {
         var box = document.getElementById('backup-status-msg');
@@ -1546,9 +1546,9 @@
           document.body.removeChild(a);
           URL.revokeObjectURL(url);
 
-          showBackupStatus('已开始下载备份文件：' + filename, false);
+          showBackupStatus('Started downloading backup file: ' + filename, false);
         } catch (err) {
-          showBackupStatus('导出备份失败，请重试。', false);
+          showBackupStatus('Failed to export backup. Please try again.', false);
         }
       }
 
@@ -1563,15 +1563,15 @@
           try {
             var parsed = JSON.parse(evt.target.result);
             if (!parsed || typeof parsed !== 'object') {
-              showBackupStatus('校验失败：备份文件格式不正确。', false);
+              showBackupStatus('Validation failed: invalid backup file format.', false);
               return;
             }
             if (parsed.version !== BACKUP_VERSION) {
-              showBackupStatus('校验失败：备份版本不匹配或不是本应用导出的文件。', false);
+              showBackupStatus('Validation failed: version mismatch or not exported from this app.', false);
               return;
             }
             if (!parsed.data || typeof parsed.data !== 'object') {
-              showBackupStatus('校验失败：备份文件缺少数据内容。', false);
+              showBackupStatus('Validation failed: backup file is missing data.', false);
               return;
             }
 
@@ -1582,14 +1582,15 @@
 
             pendingBackupData = parsed.data;
             document.getElementById('backup-preview-text').textContent =
-              '该备份包含 ' + recordCount + ' 条打卡记录、' + refCount + ' 张参考图。是否合并导入？';
+              'This backup contains ' + recordCount + ' drawing record' + (recordCount === 1 ? '' : 's') +
+              ' and ' + refCount + ' reference image' + (refCount === 1 ? '' : 's') + '. Merge and import?';
             document.getElementById('backup-preview-box').classList.remove('hidden');
           } catch (err) {
-            showBackupStatus('解析失败：请确认选择的是有效的 JSON 备份文件。', false);
+            showBackupStatus('Failed to parse file. Please make sure it is a valid JSON backup file.', false);
           }
         };
         reader.onerror = function () {
-          showBackupStatus('文件读取失败，请重试。', false);
+          showBackupStatus('Failed to read file. Please try again.', false);
         };
         reader.readAsText(file, 'utf-8');
       }
@@ -1643,8 +1644,16 @@
 
           if (pendingBackupData[STORAGE_KEYS.filter]) {
             var fVal = pendingBackupData[STORAGE_KEYS.filter];
-            if (fVal === '轻松' || fVal === '刚刚好' || fVal === '挑战一点' || fVal === '全部') {
+            if (fVal === 'Easy' || fVal === 'Just right' || fVal === 'A little challenge' || fVal === 'All') {
               setFilter(fVal);
+            } else if (fVal === '轻松') {
+              setFilter('Easy');
+            } else if (fVal === '刚刚好') {
+              setFilter('Just right');
+            } else if (fVal === '挑战一点') {
+              setFilter('A little challenge');
+            } else if (fVal === '全部') {
+              setFilter('All');
             }
           }
 
@@ -1660,21 +1669,25 @@
           document.getElementById('backup-preview-box').classList.add('hidden');
 
           if (!okRecords || !okRefs) {
-            showBackupStatus('部分数据保存失败：浏览器存储空间可能不足。', true);
+            showBackupStatus('Some data could not be saved: browser storage may be full.', true);
             return;
           }
 
-          showBackupStatus('已导入 ' + importedRecordCount + ' 条记录、' + importedRefCount + ' 张参考图。', true);
+          showBackupStatus(
+            'Imported ' + importedRecordCount + ' record' + (importedRecordCount === 1 ? '' : 's') +
+            ' and ' + importedRefCount + ' reference image' + (importedRefCount === 1 ? '' : 's') + '.',
+            true
+          );
         } catch (err) {
-          showBackupStatus('导入过程中出现错误，现有数据未受影响。', false);
+          showBackupStatus('An error occurred during import. Existing data was not changed.', false);
         }
       }
 
       // ==========================================
-      // 8. 绑定事件
+      // 8. Event Bindings
       // ==========================================
       function bindEvents() {
-        // 首页按钮
+        // Home buttons
         document.getElementById('btn-start-today').addEventListener('click', function () {
           openDrawView(getTodayTopic(), 'home');
         });
@@ -1693,7 +1706,7 @@
           showView('backup');
         });
 
-        // 备份与恢复页按钮
+        // Backup & Restore buttons
         document.getElementById('btn-backup-back').addEventListener('click', function () {
           showView('home');
         });
@@ -1715,10 +1728,10 @@
         document.getElementById('btn-backup-cancel').addEventListener('click', function () {
           pendingBackupData = null;
           document.getElementById('backup-preview-box').classList.add('hidden');
-          showBackupStatus('已取消导入，现有数据未做改动。', false);
+          showBackupStatus('Import canceled. Existing data was not changed.', false);
         });
 
-        // 批量导入页按钮
+        // Batch Import buttons
         document.getElementById('btn-batch-back').addEventListener('click', function () {
           if (!isBatchSaving) {
             showView('home');
@@ -1740,7 +1753,7 @@
         });
         document.getElementById('btn-batch-save').addEventListener('click', handleBatchSaveAll);
 
-        // 全部题目页按钮
+        // All Topics buttons
         document.getElementById('btn-all-back').addEventListener('click', function () {
           showView('home');
         });
@@ -1752,7 +1765,7 @@
           });
         }
 
-        // 临摹页按钮
+        // Copying Mode buttons
         document.getElementById('btn-draw-back').addEventListener('click', function () {
           showView(previousView || 'home');
         });
@@ -1761,7 +1774,7 @@
           showView('home');
         });
 
-        // 上传与删除参考图
+        // Upload & Delete Reference Image
         var fileInput = document.getElementById('ref-file-input');
         document.getElementById('btn-upload-ref').addEventListener('click', function () {
           fileInput.value = '';
@@ -1781,7 +1794,7 @@
           renderDrawView();
         });
 
-        // 缩放按钮
+        // Zoom buttons
         document.getElementById('btn-zoom-in').addEventListener('click', function () {
           if (currentZoomIndex < ZOOM_LEVELS.length - 1) {
             currentZoomIndex++;
@@ -1799,7 +1812,7 @@
           applyZoom();
         });
 
-        // 步骤切换
+        // Step navigation
         document.getElementById('btn-step-prev').addEventListener('click', function () {
           if (currentStepIndex > 0) {
             currentStepIndex--;
@@ -1813,13 +1826,13 @@
           }
         });
 
-        // 我的记录页按钮
+        // My Records buttons
         document.getElementById('btn-records-back').addEventListener('click', function () {
           showView('home');
         });
       }
 
-      // 启动应用
+      // Initialize app
       bindEvents();
       renderHome();
     })();
