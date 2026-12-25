@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>简笔画临摹 · 墨水屏版</title>
+  <style>
+    /* 全局重置与墨水屏纯黑白高对比基础样式 */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      /* 严格禁止一切动画、过渡与阴影 */
+      transition: none !important;
+      animation: none !important;
+      box-shadow: none !important;
+      text-shadow: none !important;
+    }
+
+    html, body {
+      background-color: #ffffff;
+      color: #000000;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      font-size: 20px;
+      line-height: 1.5;
+      -webkit-font-smoothing: none;
+    }
+
+    .app-container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    /* 视图控制：一次只显示一页 */
+    .view {
+      display: none;
+    }
+    .view.active {
+      display: block;
+    }
+
+    /* 标题与文本 */
+    h1 {
+      font-size: 36px;
+      font-weight: bold;
+      line-height: 1.25;
+      margin-bottom: 12px;
+      border-bottom: 3px solid #000000;
+      padding-bottom: 10px;
+    }
+
+    h2 {
+      font-size: 32px;
+      font-weight: bold;
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      font-size: 22px;
+      margin-bottom: 16px;
+    }
+
+    .meta-text {
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+
+    .gentle-note {
+      font-size: 20px;
+      border: 2px solid #000000;
+      padding: 12px 16px;
+      margin: 16px 0;
+      background-color: #ffffff;
+    }
+
+    /* 大按钮：高度至少 60px，字号至少 20px，2px 以上粗边框 */
+    button, .btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 60px;
+      padding: 12px 20px;
+      font-size: 22px;
+      font-weight: bold;
+      font-family: inherit;
+      color: #000000;
+      background-color: #ffffff;
+      border: 3px solid #000000;
+      border-radius: 0;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+      line-height: 1.2;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:active, .btn-link:active {
+      background-color: #000000;
+      color: #ffffff;
+    }
+
+    button.primary {
+      background-color: #000000;
+      color: #ffffff;
+    }
+
+    button.primary:active {
+      background-color: #ffffff;
+      color: #000000;
+    }
+
+    button:disabled {
+      border: 2px dashed #000000;
+      color: #000000;
+      background-color: #ffffff;
+      cursor: not-allowed;
+    }
+
+    .btn-block {
+      display: flex;
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .btn-row > button,
+    .btn-row > .btn-link {
+      flex: 1 1 auto;
+      min-width: 120px;
+    }
+
+    /* 边框卡片 */
+    .box {
+      border: 3px solid #000000;
+      padding: 18px;
+      margin-bottom: 18px;
+      background-color: #ffffff;
+    }
+
+    /* 首页统计栏 */
+    .stats-bar {
+      display: flex;
+      border: 3px solid #000000;
+      margin-bottom: 14px;
+    }
+
+    .stat-item {
+      flex: 1;
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .stat-item:first-child {
+      border-right: 3px solid #000000;
+    }
+
+    .stat-num {
+      font-size: 36px;
+      font-weight: bold;
+      display: block;
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 20px;
+      display: block;
+      margin-top: 4px;
+    }
+
+    /* 列表项（全部题目 & 我的记录） */
+    .list-container {
+      border-top: 3px solid #000000;
+      margin-bottom: 20px;
+    }
+
+    .list-row {
+      display: block;
+      width: 100%;
+      text-align: left;
+      justify-content: flex-start;
+      padding: 18px 14px;
+      min-height: 68px;
+      border: none;
+      border-left: 3px solid #000000;
+      border-right: 3px solid #000000;
+      border-bottom: 3px solid #000000;
+      background-color: #ffffff;
+      color: #000000;
+      font-size: 22px;
+    }
+
+    .list-row-title {
+      font-size: 24px;
+      font-weight: bold;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .list-row-meta {
+      font-size: 20px;
+      font-weight: normal;
+      display: block;
+    }
+
+    .record-row {
+      padding: 16px 14px;
+      border-left: 3px solid #000000;
+      border-right: 3px solid #000000;
+      border-bottom: 3px solid #000000;
+      font-size: 22px;
+    }
+
+    /* 难度筛选按钮组 */
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .filter-btn {
+      flex: 1 1 22%;
+      min-width: 100px;
+      padding: 10px 8px;
+      font-size: 20px;
+      min-height: 60px;
+      border: 3px solid #000000;
+    }
+
+    .filter-btn.active {
+      background-color: #000000;
+      color: #ffffff;
+    }
+
+    /* 临摹页：参考图区域 */
+    .ref-container {
+      border: 3px solid #000000;
+      background-color: #ffffff;
+      margin-bottom: 14px;
+      width: 100%;
+      overflow: auto;
+      min-height: 280px;
+      max-height: 62vh;
+      text-align: center;
+    }
+
+    .ref-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 260px;
+      padding: 24px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .ref-image {
+      display: block;
+      margin: 0 auto;
+      max-width: none;
+      height: auto;
+      /* 墨水屏适配：强制转灰度并加强对比度 */
+      filter: grayscale(100%) contrast(180%);
+      -webkit-filter: grayscale(100%) contrast(180%);
+    }
+
+    /* 隐藏原生 file input */
+    .hidden-file-input {
+      display: none;
+    }
+
+    /* 步骤区 */
+    .step-box {
+      border: 3px solid #000000;
+      padding: 18px;
+      margin-top: 14px;
+      margin-bottom: 16px;
+      background-color: #ffffff;
+    }
+
+    .step-counter {
+      font-size: 22px;
+      font-weight: bold;
+      margin-bottom: 10px;
+      border-bottom: 2px solid #000000;
+      padding-bottom: 8px;
+    }
+
+    .step-text {
+      font-size: 24px;
+      font-weight: bold;
+      line-height: 1.5;
+      min-height: 72px;
+    }
+
+    /* 头部导航行 */
+    .header-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+
+    .header-nav button {
+      min-width: 120px;
+    }
+
+    /* 提示消息框（替代 alert） */
+    .inline-message {
+      border: 3px solid #000000;
+      padding: 16px;
+      margin-bottom: 16px;
+      font-size: 22px;
+      font-weight: bold;
+      background-color: #ffffff;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 底部安全留白 */
+    .bottom-space {
+      height: 32px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- 视图 1：首页 -->
+    <section id="view-home" class="view active">
+      <h1>简笔画临摹</h1>
+      <p id="home-date" class="subtitle"></p>
+
+      <div class="box">
+        <div class="meta-text">今日题目</div>
+        <h2 id="home-today-title"></h2>
+        <div id="home-today-meta" class="meta-text"></div>
+      </div>
+
+      <button id="btn-start-today" class="primary btn-block">开始临摹</button>
+      <div class="btn-row">
+        <button id="btn-swap-today">换一个</button>
+        <button id="btn-go-all">全部题目</button>
+      </div>
+      <button id="btn-go-records" class="btn-block">我的记录</button>
+
+      <div class="stats-bar">
+        <div class="stat-item">
+          <span id="home-total-count" class="stat-num">0</span>
+          <span class="stat-label">累计画了（幅）</span>
+        </div>
+        <div class="stat-item">
+          <span id="home-streak-count" class="stat-num">0</span>
+          <span class="stat-label">连续天数</span>
+        </div>
+      </div>
+      <div class="gentle-note">漏一天没关系，不用补。</div>
+    </section>
+
+    <!-- 视图 2：全部题目页 -->
+    <section id="view-all" class="view">
+      <div class="header-nav">
+        <button id="btn-all-back">返回</button>
+      </div>
+      <h1>全部题目</h1>
+
+      <div class="filter-group" id="difficulty-filters">
+        <button class="filter-btn" data-diff="全部">全部</button>
+        <button class="filter-btn" data-diff="轻松">轻松</button>
+        <button class="filter-btn" data-diff="刚刚好">刚刚好</button>
+        <button class="filter-btn" data-diff="挑战一点">挑战一点</button>
+      </div>
+
+      <div id="all-topics-list" class="list-container"></div>
+    </section>
+
+    <!-- 视图 3：临摹模式 -->
+    <section id="view-draw" class="view">
+      <div class="header-nav">
+        <button id="btn-draw-back">返回</button>
+        <button id="btn-draw-done" class="primary">画完了</button>
+      </div>
+
+      <h1 id="draw-title"></h1>
+      <div id="draw-meta" class="meta-text"></div>
+
+      <!-- 打卡完成后的温和提示 -->
+      <div id="draw-done-banner" class="inline-message hidden">
+        <div id="draw-done-text" style="margin-bottom: 12px;"></div>
+        <button id="btn-done-go-home" class="primary btn-block" style="margin-bottom: 0;">返回首页</button>
+      </div>
+
+      <!-- 参考图区域 -->
+      <div id="ref-container" class="ref-container">
+        <div id="ref-empty" class="ref-empty">
+          还没有参考图
+        </div>
+        <img id="ref-image" class="ref-image hidden" alt="参考图">
+      </div>
+
+      <!-- 参考图操作按钮 -->
+      <div class="btn-row">
+        <button id="btn-upload-ref">上传参考图</button>
+        <button id="btn-delete-ref" class="hidden">删除参考图</button>
+        <a id="btn-author-link" class="btn-link hidden" target="_blank" rel="noopener noreferrer">看原作者手绘</a>
+      </div>
+      <input type="file" id="ref-file-input" class="hidden-file-input" accept="image/*">
+
+      <!-- 缩放控制按钮（有图时可用） -->
+      <div class="btn-row" id="zoom-controls">
+        <button id="btn-zoom-out">缩小</button>
+        <button id="btn-zoom-reset">原大小 (100%)</button>
+        <button id="btn-zoom-in">放大</button>
+      </div>
+
+      <!-- 提示消息（如存储失败） -->
+      <div id="draw-error-msg" class="inline-message hidden"></div>
+
+      <!-- 步骤区 -->
+      <div class="step-box">
+        <div id="step-counter" class="step-counter">第 1 / 共 4 步</div>
+        <div id="step-text" class="step-text"></div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-step-prev">上一步</button>
+        <button id="btn-step-next">下一步</button>
+      </div>
+    </section>
+
+    <!-- 视图 4：我的记录页 -->
+    <section id="view-records" class="view">
+      <div class="header-nav">
+        <button id="btn-records-back">返回</button>
+      </div>
+      <h1>我的记录</h1>
+
+      <div class="stats-bar">
+        <div class="stat-item">
+          <span id="records-total-count" class="stat-num">0</span>
+          <span class="stat-label">累计幅数</span>
+        </div>
+        <div class="stat-item">
+          <span id="records-streak-count" class="stat-num">0</span>
+          <span class="stat-label">连续天数</span>
+        </div>
+      </div>
+      <div class="gentle-note">漏一天没关系，不用补。</div>
+
+      <div id="records-list" class="list-container"></div>
+    </section>
+
+    <div class="bottom-space"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. 内置题库（12道题）
+      // ==========================================
+      var TOPICS = [
+        {
+          id: 1,
+          title: '跳舞的火柴人小女孩',
+          category: '人物',
+          difficulty: '轻松',
+          minutes: 3,
+          authorUrl: 'https://xhslink.com/o/33qQ9n9nyYs',
+          steps: [
+            '先在纸张中上方画一个圆圆的脑袋，留出上方画头发的位置。',
+            '在脑袋下方画一个三角形的连衣裙，作为身体的主要形状。',
+            '从裙摆下方画出两条微微弯曲、像在迈步跳舞的腿，末端加上小脚。',
+            '从三角形顶端两侧伸出两条向上扬起或展开的手臂，画出挥舞的姿态。',
+            '最后在脑袋两侧加上两只小辫子或马尾，点上两只眼睛和弯弯的笑嘴。'
+          ]
+        },
+        {
+          id: 2,
+          title: '眨眼的小女孩',
+          category: '人物',
+          difficulty: '轻松',
+          minutes: 3,
+          authorUrl: 'https://xhslink.com/o/33qQ9n9nyYs',
+          steps: [
+            '先画一个略微扁圆的脸庞轮廓，留出顶部画刘海和头发。',
+            '画出整齐的刘海和两侧垂下来的短发或长发，包住脸蛋。',
+            '在脸中央偏下位置，左眼画一个小圆点，右眼画一条弯弯的弧线表示眨眼。',
+            '在两眼下方中间画一个小小的弧线嘴巴，脸颊两侧各画一个小椭圆腮红。',
+            '在头部下方画一个简短的脖子和圆领上衣的肩线。'
+          ]
+        },
+        {
+          id: 3,
+          title: '小羊和福字',
+          category: '小动物',
+          difficulty: '刚刚好',
+          minutes: 8,
+          authorUrl: 'https://xhslink.com/o/7K9YvIB6ZaZ',
+          steps: [
+            '先在画面中间偏下画一朵云朵形的大圈，作为小羊蓬松的身体。',
+            '在身体上方画一个椭圆小羊头，头顶加一撮小卷毛，两侧各画一只下垂的耳朵。',
+            '在脸部画两只圆圆的小眼睛、一个倒三角小鼻子和微笑的嘴。',
+            '在云朵身体下方画出四条短小的腿和四个小羊蹄。',
+            '在小羊身旁或头顶上方画一个菱形方框，里面稳稳地写上一个“福”字。'
+          ]
+        },
+        {
+          id: 4,
+          title: '冬至饺子',
+          category: '食物',
+          difficulty: '刚刚好',
+          minutes: 6,
+          authorUrl: 'https://xhslink.com/o/7K9YvIB6ZaZ',
+          steps: [
+            '先画一个扁扁的椭圆作为盘子，注意留出里面放饺子的空间。',
+            '在盘子里先画一个半圆形的饺子轮廓，鼓鼓的肚子朝下，波浪边朝上。',
+            '沿着第一个饺子的上边缘，画一排短小的弧线，做出手工捏的褶子。',
+            '在它旁边和后方再叠画两三个饺子，注意遮挡关系让盘子显得饱满。',
+            '最后在饺子上方画几条轻轻弯曲的竖线，表示热腾腾的蒸汽。'
+          ]
+        },
+        {
+          id: 5,
+          title: '圆圆的小猫',
+          category: '小动物',
+          difficulty: '轻松',
+          minutes: 5,
+          steps: [
+            '先画一个大大的圆作为小猫圆滚滚的身体和脑袋的整体轮廓。',
+            '在圆的顶部左右两边各画一个三角形的猫耳朵，里面再画一个小三角。',
+            '在圆的上半部分画两只圆圆的眼睛、一个小倒三角鼻子和“w”形小嘴。',
+            '在脸颊两侧各画三根短短的胡须，再在底部画出两只向前伸的小爪子和一条弯尾巴。'
+          ]
+        },
+        {
+          id: 6,
+          title: '带笑脸的小花',
+          category: '植物',
+          difficulty: '轻松',
+          minutes: 4,
+          steps: [
+            '先在纸张中上方画一个圆，作为小花的花心。',
+            '绕着花心均匀地画出五到六个大大的半圆形花瓣，首尾相连。',
+            '从花朵底部向下画一条微微弯曲的竖线作为花茎，左右各画一片椭圆形叶子。',
+            '最后在花心的圆里点上两只小眼睛，画一个大大的弯弯笑脸。'
+          ]
+        },
+        {
+          id: 7,
+          title: '围围巾的小企鹅',
+          category: '小动物',
+          difficulty: '刚刚好',
+          minutes: 8,
+          steps: [
+            '先画一个上窄下宽的鸡蛋形，作为小企鹅胖胖的身体。',
+            '在蛋形里面偏下画一个大大的心形或倒U形，区分出企鹅白色的肚皮。',
+            '在企鹅脖子位置画一条横着的粗长条围巾，在一侧画出垂下来的两条围巾尾。',
+            '在头部画两只圆圆的小眼睛和一个三角形的小嘴巴，两侧画出两只小翅膀。',
+            '最后在身体最底部画出两只扁扁的小脚蹼，再给围巾加上几道竖条纹。'
+          ]
+        },
+        {
+          id: 8,
+          title: '抱胡萝卜的小兔子',
+          category: '小动物',
+          difficulty: '刚刚好',
+          minutes: 7,
+          steps: [
+            '先画一个圆圆的兔头，再在头顶画出两只长长的、微微向两边斜的兔耳朵。',
+            '在头部下方画一个略胖的梨形身体，在胸前先画一个斜放的大三角形作为胡萝卜。',
+            '在胡萝卜顶部画出几片短短的叶子，然后画两只小短手从身体两侧环抱住胡萝卜。',
+            '在身体底部画出两只圆圆的小脚，并在小兔脸颊上画两只眼睛、小鼻子和“Y”字嘴。'
+          ]
+        },
+        {
+          id: 9,
+          title: '一杯热可可',
+          category: '日常小物',
+          difficulty: '轻松',
+          minutes: 4,
+          steps: [
+            '先画一个开口略宽的扁椭圆，作为马克杯的杯口。',
+            '从杯口两侧向下画出略微收窄的杯身竖线，底部用一条弧线连起来。',
+            '在杯身右侧画一个半圆形的杯把，注意画出把手的粗细。',
+            '在杯口里面画出两三颗方圆的小棉花糖，杯口上方画两条弯弯的热气线。'
+          ]
+        },
+        {
+          id: 10,
+          title: '小房子和烟囱',
+          category: '小场景',
+          difficulty: '刚刚好',
+          minutes: 7,
+          steps: [
+            '先在画面下方画一个长方形，作为小房子的墙体。',
+            '在长方形上方画一个略宽于墙体的三角形，作为斜斜的屋顶。',
+            '在屋顶一侧画一个小长方形作为烟囱，烟囱顶上画几朵轻轻飘起的圆圈小烟。',
+            '在墙体中央偏下画一扇拱形的小门，加上一个圆圆的小门把手。',
+            '最后在门旁画一扇正方形小窗户，里面画一个“田”字格窗框。'
+          ]
+        },
+        {
+          id: 11,
+          title: '向日葵',
+          category: '植物',
+          difficulty: '挑战一点',
+          minutes: 10,
+          steps: [
+            '先在画面上方画一个较大的圆形，作为向日葵的花盘。',
+            '绕着花盘画满一圈尖尖的长椭圆形花瓣，注意花瓣之间留一点空隙。',
+            '在第一圈花瓣的缝隙后面，再补画第二圈花瓣，让向日葵看起来更饱满。',
+            '在花盘内部用交叉的斜线画出网格纹理，代表密密的葵花籽。',
+            '从花盘下方画出粗壮的花茎，左右两侧各画一片大大的心形带叶脉的叶子。'
+          ]
+        },
+        {
+          id: 12,
+          title: '树枝上的小鸟',
+          category: '小动物',
+          difficulty: '挑战一点',
+          minutes: 10,
+          steps: [
+            '先从画面一侧斜着画一条稍微弯曲的粗树枝，在枝条旁添两三片小叶子。',
+            '在树枝上方画一个圆润的水滴形，作为小鸟圆鼓鼓的身体和头，尖端朝向一侧作尾巴。',
+            '在身体底部画出两只细细的小鸟腿，每只脚用三根短线抓住树枝。',
+            '在头部前方画一个尖尖的小三角形嘴巴，点上一只圆圆的明亮眼睛。',
+            '最后在身体中间画一只折叠的半圆形小翅膀，用几条弧线画出羽毛的层次。'
+          ]
+        }
+      ];
+
+      // ==========================================
+      // 2. 存储键名与状态变量
+      // ==========================================
+      var STORAGE_KEYS = {
+        records: 'eink_sketch_records_v1',     // 数组：[{ date: 'YYYY-MM-DD', topicId: 1, title: '...' }]
+        refs: 'eink_sketch_refs_v1',           // 对象：{ [topicId]: 'data:image/jpeg;base64,...' }
+        filter: 'eink_sketch_filter_v1',       // 字符串：'全部' | '轻松' | '刚刚好' | '挑战一点'
+        todaySwap: 'eink_sketch_today_swap_v1' // 对象：{ date: 'YYYY-MM-DD', topicId: 2 }
+      };
+
+      var ZOOM_LEVELS = [100, 150, 200, 300];
+      var currentView = 'home';
+      var previousView = 'home';
+      var currentTopic = null;
+      var currentStepIndex = 0;
+      var currentZoomIndex = 0; // 默认 100%
+
+      // ==========================================
+      // 3. 日期与 localStorage 工具函数
+      // ==========================================
+      function getTodayStr() {
+        var now = new Date();
+        var y = now.getFullYear();
+        var m = String(now.getMonth() + 1);
+        var d = String(now.getDate());
+        if (m.length < 2) m = '0' + m;
+        if (d.length < 2) d = '0' + d;
+        return y + '-' + m + '-' + d;
+      }
+
+      function getTodayDisplayStr() {
+        var now = new Date();
+        var weekNames = ['日', '一', '二', '三', '四', '五', '六'];
+        return now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日 · 星期' + weekNames[now.getDay()];
+      }
+
+      function readJSON(key, fallback) {
+        try {
+          var raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          return JSON.parse(raw);
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function writeJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function getRecords() {
+        return readJSON(STORAGE_KEYS.records, []);
+      }
+
+      function getRefs() {
+        return readJSON(STORAGE_KEYS.refs, {});
+      }
+
+      function getFilter() {
+        try {
+          var val = localStorage.getItem(STORAGE_KEYS.filter);
+          if (val === '轻松' || val === '刚刚好' || val === '挑战一点' || val === '全部') {
+            return val;
+          }
+        } catch (e) {}
+        return '全部';
+      }
+
+      function setFilter(val) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.filter, val);
+        } catch (e) {}
+      }
+
+      function findTopicById(id) {
+        for (var i = 0; i < TOPICS.length; i++) {
+          if (TOPICS[i].id === id) return TOPICS[i];
+        }
+        return TOPICS[0];
+      }
+
+      // 用日期字符串确定性选出一题
+      function getDeterministicTodayTopic(dateStr) {
+        var hash = 0;
+        for (var i = 0; i < dateStr.length; i++) {
+          hash = (hash * 31 + dateStr.charCodeAt(i)) % 100000;
+        }
+        var idx = hash % TOPICS.length;
+        return TOPICS[idx];
+      }
+
+      function getTodayTopic() {
+        var today = getTodayStr();
+        var swap = readJSON(STORAGE_KEYS.todaySwap, null);
+        if (swap && swap.date === today && swap.topicId) {
+          return findTopicById(swap.topicId);
+        }
+        return getDeterministicTodayTopic(today);
+      }
+
+      function swapTodayTopic() {
+        var current = getTodayTopic();
+        var currentIndex = 0;
+        for (var i = 0; i < TOPICS.length; i++) {
+          if (TOPICS[i].id === current.id) {
+            currentIndex = i;
+            break;
+          }
+        }
+        var nextTopic = TOPICS[(currentIndex + 1) % TOPICS.length];
+        writeJSON(STORAGE_KEYS.todaySwap, {
+          date: getTodayStr(),
+          topicId: nextTopic.id
+        });
+        renderHome();
+      }
+
+      // 计算累计幅数与连续天数
+      function calcStats() {
+        var records = getRecords();
+        var total = records.length;
+
+        // 提取去重后的日期集合
+        var dateMap = {};
+        for (var i = 0; i < records.length; i++) {
+          if (records[i].date) {
+            dateMap[records[i].date] = true;
+          }
+        }
+
+        var streak = 0;
+        var checkDate = new Date();
+        // 辅助格式化函数
+        function fmt(d) {
+          var y = d.getFullYear();
+          var m = String(d.getMonth() + 1);
+          var day = String(d.getDate());
+          if (m.length < 2) m = '0' + m;
+          if (day.length < 2) day = '0' + day;
+          return y + '-' + m + '-' + day;
+        }
+
+        var todayStr = fmt(checkDate);
+        if (!dateMap[todayStr]) {
+          // 如果今天还没画，从昨天开始算连续天数（温和展示）
+          checkDate.setDate(checkDate.getDate() - 1);
+        }
+
+        while (dateMap[fmt(checkDate)]) {
+          streak++;
+          checkDate.setDate(checkDate.getDate() - 1);
+        }
+
+        return { total: total, streak: streak };
+      }
+
+      // ==========================================
+      // 4. 视图切换
+      // ==========================================
+      function showView(name) {
+        if (name !== currentView) {
+          previousView = currentView;
+          currentView = name;
+        }
+        var views = document.querySelectorAll('.view');
+        for (var i = 0; i < views.length; i++) {
+          views[i].classList.remove('active');
+        }
+        var target = document.getElementById('view-' + name);
+        if (target) {
+          target.classList.add('active');
+        }
+        window.scrollTo(0, 0);
+
+        if (name === 'home') renderHome();
+        if (name === 'all') renderAllTopics();
+        if (name === 'records') renderRecords();
+      }
+
+      // ==========================================
+      // 5. 渲染各视图
+      // ==========================================
+      function renderHome() {
+        document.getElementById('home-date').textContent = getTodayDisplayStr();
+        var topic = getTodayTopic();
+        document.getElementById('home-today-title').textContent = topic.title;
+        document.getElementById('home-today-meta').textContent =
+          topic.category + ' · ' + topic.difficulty + ' · 约 ' + topic.minutes + ' 分钟';
+
+        var stats = calcStats();
+        document.getElementById('home-total-count').textContent = String(stats.total);
+        document.getElementById('home-streak-count').textContent = String(stats.streak);
+      }
+
+      function renderAllTopics() {
+        var currentFilter = getFilter();
+        var filterBtns = document.querySelectorAll('#difficulty-filters .filter-btn');
+        for (var i = 0; i < filterBtns.length; i++) {
+          var btn = filterBtns[i];
+          if (btn.getAttribute('data-diff') === currentFilter) {
+            btn.classList.add('active');
+          } else {
+            btn.classList.remove('active');
+          }
+        }
+
+        var listEl = document.getElementById('all-topics-list');
+        listEl.innerHTML = '';
+
+        var filtered = [];
+        for (var j = 0; j < TOPICS.length; j++) {
+          if (currentFilter === '全部' || TOPICS[j].difficulty === currentFilter) {
+            filtered.push(TOPICS[j]);
+          }
+        }
+
+        if (filtered.length === 0) {
+          var emptyDiv = document.createElement('div');
+          emptyDiv.className = 'record-row';
+          emptyDiv.textContent = '这个难度下暂时没有题目。';
+          listEl.appendChild(emptyDiv);
+          return;
+        }
+
+        for (var k = 0; k < filtered.length; k++) {
+          (function (t) {
+            var rowBtn = document.createElement('button');
+            rowBtn.className = 'list-row';
+            rowBtn.innerHTML =
+              '<span class="list-row-title">' + escapeHtml(t.title) + '</span>' +
+              '<span class="list-row-meta">' + escapeHtml(t.difficulty) + ' · 约 ' + t.minutes + ' 分钟</span>';
+            rowBtn.addEventListener('click', function () {
+              openDrawView(t, 'all');
+            });
+            listEl.appendChild(rowBtn);
+          })(filtered[k]);
+        }
+      }
+
+      function openDrawView(topic, fromView) {
+        currentTopic = topic;
+        currentStepIndex = 0;
+        currentZoomIndex = 0;
+        previousView = fromView || currentView;
+
+        document.getElementById('draw-done-banner').classList.add('hidden');
+        document.getElementById('draw-error-msg').classList.add('hidden');
+
+        renderDrawView();
+        showView('draw');
+        // 保持来源页面准确
+        previousView = fromView || 'home';
+      }
+
+      function renderDrawView() {
+        if (!currentTopic) return;
+
+        document.getElementById('draw-title').textContent = currentTopic.title;
+        document.getElementById('draw-meta').textContent =
+          currentTopic.difficulty + ' · 预计 ' + currentTopic.minutes + ' 分钟';
+
+        // 原作者链接按钮
+        var authorBtn = document.getElementById('btn-author-link');
+        if (currentTopic.authorUrl) {
+          authorBtn.href = currentTopic.authorUrl;
+          authorBtn.classList.remove('hidden');
+        } else {
+          authorBtn.removeAttribute('href');
+          authorBtn.classList.add('hidden');
+        }
+
+        // 参考图显示
+        var refs = getRefs();
+        var dataUrl = refs[String(currentTopic.id)];
+        var refEmpty = document.getElementById('ref-empty');
+        var refImg = document.getElementById('ref-image');
+        var delBtn = document.getElementById('btn-delete-ref');
+        var zoomControls = document.getElementById('zoom-controls');
+
+        if (dataUrl) {
+          refEmpty.classList.add('hidden');
+          refImg.classList.remove('hidden');
+          refImg.src = dataUrl;
+          delBtn.classList.remove('hidden');
+          zoomControls.classList.remove('hidden');
+          applyZoom();
+        } else {
+          refEmpty.classList.remove('hidden');
+          refImg.classList.add('hidden');
+          refImg.removeAttribute('src');
+          delBtn.classList.add('hidden');
+          zoomControls.classList.add('hidden');
+        }
+
+        renderStep();
+      }
+
+      function applyZoom() {
+        var zoom = ZOOM_LEVELS[currentZoomIndex];
+        var refImg = document.getElementById('ref-image');
+        refImg.style.width = zoom + '%';
+
+        document.getElementById('btn-zoom-reset').textContent = '原大小 (' + zoom + '%)';
+        document.getElementById('btn-zoom-out').disabled = (currentZoomIndex <= 0);
+        document.getElementById('btn-zoom-in').disabled = (currentZoomIndex >= ZOOM_LEVELS.length - 1);
+      }
+
+      function renderStep() {
+        if (!currentTopic) return;
+        var totalSteps = currentTopic.steps.length;
+        document.getElementById('step-counter').textContent =
+          '第 ' + (currentStepIndex + 1) + ' / 共 ' + totalSteps + ' 步';
+        document.getElementById('step-text').textContent = currentTopic.steps[currentStepIndex];
+
+        document.getElementById('btn-step-prev').disabled = (currentStepIndex <= 0);
+        document.getElementById('btn-step-next').disabled = (currentStepIndex >= totalSteps - 1);
+      }
+
+      function renderRecords() {
+        var stats = calcStats();
+        document.getElementById('records-total-count').textContent = String(stats.total);
+        document.getElementById('records-streak-count').textContent = String(stats.streak);
+
+        var listEl = document.getElementById('records-list');
+        listEl.innerHTML = '';
+
+        var records = getRecords().slice();
+        // 按日期倒序排列
+        records.sort(function (a, b) {
+          if (a.date < b.date) return 1;
+          if (a.date > b.date) return -1;
+          return 0;
+        });
+
+        if (records.length === 0) {
+          var emptyDiv = document.createElement('div');
+          emptyDiv.className = 'record-row';
+          emptyDiv.textContent = '还没有记录，画完第一幅就会出现在这里。';
+          listEl.appendChild(emptyDiv);
+          return;
+        }
+
+        for (var i = 0; i < records.length; i++) {
+          var rec = records[i];
+          var row = document.createElement('div');
+          row.className = 'record-row';
+          row.innerHTML =
+            '<strong>' + escapeHtml(rec.date) + '</strong>　' + escapeHtml(rec.title);
+          listEl.appendChild(row);
+        }
+      }
+
+      function showDrawError(msg) {
+        var el = document.getElementById('draw-error-msg');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // ==========================================
+      // 6. 图片上传与 canvas 压缩（最长边 1200px 以内）
+      // ==========================================
+      function handleFileUpload(file) {
+        if (!file || !currentTopic) return;
+        document.getElementById('draw-error-msg').classList.add('hidden');
+
+        var reader = new FileReader();
+        reader.onload = function (evt) {
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var maxSide = 1200;
+              var w = img.width;
+              var h = img.height;
+
+              if (w > maxSide || h > maxSide) {
+                if (w >= h) {
+                  h = Math.round((h * maxSide) / w);
+                  w = maxSide;
+                } else {
+                  w = Math.round((w * maxSide) / h);
+                  h = maxSide;
+                }
+              }
+
+              var canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              var ctx = canvas.getContext('2d');
+              // 白底填充，避免透明 PNG 转 JPEG 变黑
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+
+              // 转为压缩后的 JPEG dataURL 节省 localStorage 空间
+              var compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+
+              var refs = getRefs();
+              refs[String(currentTopic.id)] = compressedDataUrl;
+              var ok = writeJSON(STORAGE_KEYS.refs, refs);
+              if (!ok) {
+                showDrawError('存储空间不足，无法保存这张参考图。可以先删除旧图再试。');
+                return;
+              }
+              currentZoomIndex = 0;
+              renderDrawView();
+            } catch (err) {
+              showDrawError('图片处理失败，请换一张图片试试。');
+            }
+          };
+          img.onerror = function () {
+            showDrawError('无法读取这张图片，请确认是常见图片格式。');
+          };
+          img.src = evt.target.result;
+        };
+        reader.onerror = function () {
+          showDrawError('文件读取失败，请重试。');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // ==========================================
+      // 7. 打卡逻辑（同一天重复打卡同一题只记一次）
+      // ==========================================
+      function handleDoneDrawing() {
+        if (!currentTopic) return;
+        var today = getTodayStr();
+        var records = getRecords();
+
+        var exists = false;
+        for (var i = 0; i < records.length; i++) {
+          if (records[i].date === today && records[i].topicId === currentTopic.id) {
+            exists = true;
+            break;
+          }
+        }
+
+        if (!exists) {
+          records.push({
+            date: today,
+            topicId: currentTopic.id,
+            title: currentTopic.title
+          });
+          writeJSON(STORAGE_KEYS.records, records);
+        }
+
+        var banner = document.getElementById('draw-done-banner');
+        var textEl = document.getElementById('draw-done-text');
+        if (exists) {
+          textEl.textContent = '今天已经记过《' + currentTopic.title + '》了，慢慢享受画画就好。';
+        } else {
+          textEl.textContent = '画得很好，已经帮你记下今天的《' + currentTopic.title + '》。';
+        }
+        banner.classList.remove('hidden');
+        window.scrollTo(0, 0);
+      }
+
+      // ==========================================
+      // 8. 绑定事件
+      // ==========================================
+      function bindEvents() {
+        // 首页按钮
+        document.getElementById('btn-start-today').addEventListener('click', function () {
+          openDrawView(getTodayTopic(), 'home');
+        });
+        document.getElementById('btn-swap-today').addEventListener('click', swapTodayTopic);
+        document.getElementById('btn-go-all').addEventListener('click', function () {
+          showView('all');
+        });
+        document.getElementById('btn-go-records').addEventListener('click', function () {
+          showView('records');
+        });
+
+        // 全部题目页按钮
+        document.getElementById('btn-all-back').addEventListener('click', function () {
+          showView('home');
+        });
+        var filterBtns = document.querySelectorAll('#difficulty-filters .filter-btn');
+        for (var i = 0; i < filterBtns.length; i++) {
+          filterBtns[i].addEventListener('click', function () {
+            setFilter(this.getAttribute('data-diff'));
+            renderAllTopics();
+          });
+        }
+
+        // 临摹页按钮
+        document.getElementById('btn-draw-back').addEventListener('click', function () {
+          showView(previousView || 'home');
+        });
+        document.getElementById('btn-draw-done').addEventListener('click', handleDoneDrawing);
+        document.getElementById('btn-done-go-home').addEventListener('click', function () {
+          showView('home');
+        });
+
+        // 上传与删除参考图
+        var fileInput = document.getElementById('ref-file-input');
+        document.getElementById('btn-upload-ref').addEventListener('click', function () {
+          fileInput.value = '';
+          fileInput.click();
+        });
+        fileInput.addEventListener('change', function () {
+          if (this.files && this.files[0]) {
+            handleFileUpload(this.files[0]);
+          }
+        });
+        document.getElementById('btn-delete-ref').addEventListener('click', function () {
+          if (!currentTopic) return;
+          var refs = getRefs();
+          delete refs[String(currentTopic.id)];
+          writeJSON(STORAGE_KEYS.refs, refs);
+          currentZoomIndex = 0;
+          renderDrawView();
+        });
+
+        // 缩放按钮
+        document.getElementById('btn-zoom-in').addEventListener('click', function () {
+          if (currentZoomIndex < ZOOM_LEVELS.length - 1) {
+            currentZoomIndex++;
+            applyZoom();
+          }
+        });
+        document.getElementById('btn-zoom-out').addEventListener('click', function () {
+          if (currentZoomIndex > 0) {
+            currentZoomIndex--;
+            applyZoom();
+          }
+        });
+        document.getElementById('btn-zoom-reset').addEventListener('click', function () {
+          currentZoomIndex = 0;
+          applyZoom();
+        });
+
+        // 步骤切换
+        document.getElementById('btn-step-prev').addEventListener('click', function () {
+          if (currentStepIndex > 0) {
+            currentStepIndex--;
+            renderStep();
+          }
+        });
+        document.getElementById('btn-step-next').addEventListener('click', function () {
+          if (currentTopic && currentStepIndex < currentTopic.steps.length - 1) {
+            currentStepIndex++;
+            renderStep();
+          }
+        });
+
+        // 我的记录页按钮
+        document.getElementById('btn-records-back').addEventListener('click', function () {
+          showView('home');
+        });
+      }
+
+      // 启动应用
+      bindEvents();
+      renderHome();
+    })();
+  </script>
+</body>
+</html>
