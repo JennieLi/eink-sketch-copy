@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Simple Sketch Tracing · E-Ink</title>
+  <title>Sketch Copybook · E-Ink</title>
   <style>
-    /* Global reset and pure black-and-white high-contrast e-ink base styles */
+    /* Global reset and strict pure black-and-white e-ink rules */
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      /* Strictly disable all animations, transitions, and shadows */
       transition: none !important;
       animation: none !important;
       box-shadow: none !important;
@@ -22,18 +21,17 @@
       color: #000000;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       font-size: 20px;
-      line-height: 1.5;
+      line-height: 1.4;
       -webkit-font-smoothing: none;
     }
 
     .app-container {
-      max-width: 820px;
+      max-width: 100%;
       margin: 0 auto;
-      padding: 16px;
+      padding: 12px;
       min-height: 100vh;
     }
 
-    /* View control: show only one page at a time */
     .view {
       display: none;
     }
@@ -41,49 +39,35 @@
       display: block;
     }
 
-    /* Headings and text */
     h1 {
-      font-size: 36px;
+      font-size: 32px;
       font-weight: bold;
       line-height: 1.25;
       margin-bottom: 12px;
       border-bottom: 3px solid #000000;
-      padding-bottom: 10px;
+      padding-bottom: 8px;
     }
 
     h2 {
-      font-size: 32px;
+      font-size: 26px;
       font-weight: bold;
       line-height: 1.3;
-      margin-bottom: 12px;
-    }
-
-    .subtitle {
-      font-size: 22px;
-      margin-bottom: 16px;
+      margin-bottom: 10px;
     }
 
     .meta-text {
       font-size: 20px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
-    .gentle-note {
-      font-size: 20px;
-      border: 2px solid #000000;
-      padding: 12px 16px;
-      margin: 16px 0;
-      background-color: #ffffff;
-    }
-
-    /* Large buttons: min-height 60px, font-size >= 20px, thick border */
-    button, .btn-link {
+    /* Large e-ink buttons: min-height 60px, font-size >= 20px, thick border */
+    button {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       min-height: 60px;
-      padding: 12px 20px;
-      font-size: 22px;
+      padding: 10px 16px;
+      font-size: 20px;
       font-weight: bold;
       font-family: inherit;
       color: #000000;
@@ -91,23 +75,24 @@
       border: 3px solid #000000;
       border-radius: 0;
       cursor: pointer;
-      text-decoration: none;
       text-align: center;
       line-height: 1.2;
       -webkit-tap-highlight-color: transparent;
     }
 
-    button:active, .btn-link:active {
+    button:active {
       background-color: #000000;
       color: #ffffff;
     }
 
-    button.primary {
+    button.primary,
+    button.active {
       background-color: #000000;
       color: #ffffff;
     }
 
-    button.primary:active {
+    button.primary:active,
+    button.active:active {
       background-color: #ffffff;
       color: #000000;
     }
@@ -122,462 +107,457 @@
     .btn-block {
       display: flex;
       width: 100%;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .btn-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
 
-    .btn-row > button,
-    .btn-row > .btn-link {
+    .btn-row > button {
       flex: 1 1 auto;
-      min-width: 120px;
+      min-width: 90px;
     }
 
-    /* Bordered card */
     .box {
       border: 3px solid #000000;
-      padding: 18px;
-      margin-bottom: 18px;
-      background-color: #ffffff;
-    }
-
-    /* Home stats bar */
-    .stats-bar {
-      display: flex;
-      border: 3px solid #000000;
+      padding: 16px;
       margin-bottom: 14px;
-    }
-
-    .stat-item {
-      flex: 1;
-      padding: 14px 10px;
-      text-align: center;
-    }
-
-    .stat-item:first-child {
-      border-right: 3px solid #000000;
-    }
-
-    .stat-num {
-      font-size: 36px;
-      font-weight: bold;
-      display: block;
-      line-height: 1.2;
-    }
-
-    .stat-label {
-      font-size: 20px;
-      display: block;
-      margin-top: 4px;
-    }
-
-    /* List items (All Topics & My Records) */
-    .list-container {
-      border-top: 3px solid #000000;
-      margin-bottom: 20px;
-    }
-
-    .list-row {
-      display: block;
-      width: 100%;
-      text-align: left;
-      justify-content: flex-start;
-      padding: 18px 14px;
-      min-height: 68px;
-      border: none;
-      border-left: 3px solid #000000;
-      border-right: 3px solid #000000;
-      border-bottom: 3px solid #000000;
-      background-color: #ffffff;
-      color: #000000;
-      font-size: 22px;
-    }
-
-    .list-row-title {
-      font-size: 24px;
-      font-weight: bold;
-      display: block;
-      margin-bottom: 6px;
-    }
-
-    .list-row-meta {
-      font-size: 20px;
-      font-weight: normal;
-      display: block;
-    }
-
-    .record-row {
-      padding: 16px 14px;
-      border-left: 3px solid #000000;
-      border-right: 3px solid #000000;
-      border-bottom: 3px solid #000000;
-      font-size: 22px;
-    }
-
-    /* Difficulty filter button group */
-    .filter-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-
-    .filter-btn {
-      flex: 1 1 22%;
-      min-width: 110px;
-      padding: 10px 8px;
-      font-size: 20px;
-      min-height: 60px;
-      border: 3px solid #000000;
-    }
-
-    .filter-btn.active {
-      background-color: #000000;
-      color: #ffffff;
-    }
-
-    /* Copying mode: reference image area */
-    .ref-container {
-      border: 3px solid #000000;
-      background-color: #ffffff;
-      margin-bottom: 14px;
-      width: 100%;
-      overflow: auto;
-      min-height: 280px;
-      max-height: 62vh;
-      text-align: center;
-    }
-
-    .ref-empty {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 260px;
-      padding: 24px;
-      font-size: 24px;
-      font-weight: bold;
-    }
-
-    .ref-image {
-      display: block;
-      margin: 0 auto;
-      max-width: none;
-      height: auto;
-      /* E-ink optimization: force grayscale and boost contrast */
-      filter: grayscale(100%) contrast(180%);
-      -webkit-filter: grayscale(100%) contrast(180%);
-    }
-
-    /* Hidden native file input */
-    .hidden-file-input {
-      display: none;
-    }
-
-    /* Steps section */
-    .step-box {
-      border: 3px solid #000000;
-      padding: 18px;
-      margin-top: 14px;
-      margin-bottom: 16px;
       background-color: #ffffff;
     }
 
-    .step-counter {
-      font-size: 22px;
-      font-weight: bold;
-      margin-bottom: 10px;
-      border-bottom: 2px solid #000000;
-      padding-bottom: 8px;
-    }
-
-    .step-text {
-      font-size: 24px;
-      font-weight: bold;
-      line-height: 1.5;
-      min-height: 72px;
-    }
-
-    /* Header navigation row */
-    .header-nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      gap: 12px;
-    }
-
-    .header-nav button {
-      min-width: 120px;
-    }
-
-    /* Inline message box (replaces alert) */
     .inline-message {
       border: 3px solid #000000;
-      padding: 16px;
-      margin-bottom: 16px;
-      font-size: 22px;
-      font-weight: bold;
-      background-color: #ffffff;
-    }
-
-    /* Batch import page styles */
-    .batch-item {
-      border: 3px solid #000000;
-      padding: 16px;
-      margin-bottom: 16px;
-      background-color: #ffffff;
-    }
-
-    .batch-row-top {
-      display: flex;
-      gap: 14px;
-      align-items: flex-start;
-      margin-bottom: 12px;
-    }
-
-    .batch-thumb {
-      width: 96px;
-      height: 96px;
-      object-fit: cover;
-      border: 2px solid #000000;
-      flex-shrink: 0;
-      filter: grayscale(100%) contrast(180%);
-      -webkit-filter: grayscale(100%) contrast(180%);
-    }
-
-    .batch-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .batch-filename {
+      padding: 14px;
+      margin-bottom: 14px;
       font-size: 20px;
       font-weight: bold;
-      word-break: break-all;
-      margin-bottom: 8px;
-    }
-
-    .batch-warning {
-      font-size: 20px;
-      font-weight: bold;
-      border: 2px solid #000000;
-      padding: 6px 10px;
-      margin-top: 8px;
-      display: inline-block;
-    }
-
-    select.batch-select {
-      width: 100%;
-      min-height: 60px;
-      font-size: 20px;
-      font-weight: bold;
-      font-family: inherit;
-      color: #000000;
       background-color: #ffffff;
-      border: 3px solid #000000;
-      border-radius: 0;
-      padding: 10px 12px;
-      margin-bottom: 12px;
     }
 
     .hidden {
       display: none !important;
     }
 
-    /* Bottom safe spacing */
+    .hidden-file-input {
+      display: none;
+    }
+
+    /* Library grid */
+    .library-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+      margin-bottom: 24px;
+    }
+
+    .lib-card {
+      border: 3px solid #000000;
+      background-color: #ffffff;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .lib-thumb-btn {
+      display: block;
+      width: 100%;
+      border: none;
+      border-bottom: 3px solid #000000;
+      padding: 0;
+      background-color: #ffffff;
+      min-height: 180px;
+    }
+
+    .lib-thumb {
+      display: block;
+      width: 100%;
+      height: 180px;
+      object-fit: contain;
+      background-color: #ffffff;
+      filter: grayscale(100%) contrast(150%);
+      -webkit-filter: grayscale(100%) contrast(150%);
+    }
+
+    .lib-card-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .lib-name {
+      font-size: 20px;
+      font-weight: bold;
+      word-break: break-word;
+    }
+
+    .lib-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .lib-actions button {
+      flex: 1;
+      padding: 8px 10px;
+      min-height: 60px;
+      font-size: 20px;
+    }
+
+    /* Rename inline form */
+    .rename-input {
+      width: 100%;
+      min-height: 60px;
+      font-size: 20px;
+      font-family: inherit;
+      font-weight: bold;
+      color: #000000;
+      background-color: #ffffff;
+      border: 3px solid #000000;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+    }
+
+    /* Practice screen */
+    .practice-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .practice-title {
+      flex: 1 1 200px;
+      font-size: 24px;
+      font-weight: bold;
+      border: 3px solid #000000;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      padding: 6px 12px;
+      word-break: break-word;
+    }
+
+    .page-counter {
+      font-size: 20px;
+      font-weight: bold;
+      min-height: 60px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid #000000;
+      padding: 6px 14px;
+      background-color: #ffffff;
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .mode-switch button {
+      flex: 1;
+    }
+
+    /* Practice workspace */
+    .workspace {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    /* Side-by-side responsive layout */
+    @media (orientation: landscape) {
+      .workspace.side-by-side {
+        flex-direction: row;
+      }
+      .workspace.side-by-side .panel {
+        flex: 1 1 50%;
+        width: 50%;
+      }
+    }
+
+    @media (orientation: portrait) {
+      .workspace.side-by-side {
+        flex-direction: column;
+      }
+      .workspace.side-by-side .panel {
+        width: 100%;
+      }
+    }
+
+    .panel {
+      border: 3px solid #000000;
+      background-color: #ffffff;
+      position: relative;
+      overflow: hidden;
+      height: 55vh;
+      min-height: 300px;
+    }
+
+    .workspace.side-by-side .panel {
+      height: 44vh;
+      min-height: 240px;
+    }
+
+    @media (orientation: landscape) {
+      .workspace.side-by-side .panel {
+        height: 56vh;
+      }
+    }
+
+    /* Reference viewport inside panel */
+    .ref-viewport {
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #ffffff;
+    }
+
+    .ref-viewport.trace-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .ref-img-el {
+      display: block;
+      max-width: none;
+      max-height: none;
+      transform-origin: center center;
+      filter: grayscale(100%) contrast(150%);
+      -webkit-filter: grayscale(100%) contrast(150%);
+    }
+
+    /* Drawing canvas */
+    .draw-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      background-color: transparent;
+      touch-action: none;
+    }
+
+    .draw-canvas-wrap.with-grid {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, #cccccc 1px, transparent 1px),
+        linear-gradient(to bottom, #cccccc 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    .draw-canvas-wrap.trace-mode {
+      position: absolute;
+      top: 0;
+      left: 0;
+      background-color: transparent;
+      background-image: none;
+    }
+
+    canvas.draw-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
     .bottom-space {
-      height: 32px;
+      height: 24px;
+    }
+
+    /* Color swatches */
+    .swatch-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    button.swatch-btn {
+      min-width: 60px;
+      min-height: 60px;
+      padding: 4px;
+      flex: 1 1 60px;
+      border: 3px solid #000000;
+      background-color: #ffffff;
+    }
+
+    button.swatch-btn.active {
+      border: 6px solid #000000;
+      background-color: #ffffff;
+      color: #000000;
+    }
+
+    .swatch-fill {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 40px;
+      border: 2px solid #000000;
     }
   </style>
 </head>
 <body>
   <div class="app-container">
 
-    <!-- View 1: Home -->
-    <section id="view-home" class="view active">
-      <h1>Simple Sketch Tracing</h1>
-      <p id="home-date" class="subtitle"></p>
+    <!-- VIEW 1: LIBRARY HOME -->
+    <section id="view-library" class="view active">
+      <h1>Sketch Copybook · E-Ink</h1>
 
-      <div class="box">
-        <div class="meta-text">Today's Topic</div>
-        <h2 id="home-today-title"></h2>
-        <div id="home-today-meta" class="meta-text"></div>
-      </div>
-
-      <button id="btn-start-today" class="primary btn-block">Start Drawing</button>
       <div class="btn-row">
-        <button id="btn-swap-today">Swap Topic</button>
-        <button id="btn-go-all">All Topics</button>
+        <button id="btn-add-images" class="primary">Add Images</button>
+        <button id="btn-go-backup">Backup &amp; Restore</button>
       </div>
-      <button id="btn-go-records" class="btn-block">My Records</button>
-      <button id="btn-go-batch" class="btn-block">Batch Import Images</button>
-      <button id="btn-go-backup" class="btn-block">Backup &amp; Restore</button>
+      <input type="file" id="library-file-input" class="hidden-file-input" accept="image/*" multiple>
 
-      <div class="stats-bar">
-        <div class="stat-item">
-          <span id="home-total-count" class="stat-num">0</span>
-          <span class="stat-label">Total Drawings</span>
-        </div>
-        <div class="stat-item">
-          <span id="home-streak-count" class="stat-num">0</span>
-          <span class="stat-label">Day Streak</span>
+      <div id="library-status" class="inline-message hidden"></div>
+
+      <!-- Inline Rename Dialog -->
+      <div id="rename-box" class="box hidden">
+        <h2>Rename Image</h2>
+        <input type="text" id="rename-input" class="rename-input" maxlength="100" placeholder="Enter image name">
+        <div class="btn-row" style="margin-bottom: 0;">
+          <button id="btn-rename-save" class="primary">Save Name</button>
+          <button id="btn-rename-cancel">Cancel</button>
         </div>
       </div>
-      <div class="gentle-note">Missing a day is okay. No need to catch up.</div>
+
+      <!-- Inline Delete Confirm Dialog -->
+      <div id="delete-box" class="box hidden">
+        <h2>Delete Image?</h2>
+        <p id="delete-box-text" class="meta-text"></p>
+        <div class="btn-row" style="margin-bottom: 0;">
+          <button id="btn-delete-confirm" class="primary">Delete</button>
+          <button id="btn-delete-cancel">Cancel</button>
+        </div>
+      </div>
+
+      <div id="library-empty" class="box hidden">
+        <p class="meta-text">Your copybook is empty. Tap <strong>Add Images</strong> to upload hand-drawn reference images.</p>
+      </div>
+
+      <div id="library-grid" class="library-grid"></div>
     </section>
 
-    <!-- View 2: All Topics -->
-    <section id="view-all" class="view">
-      <div class="header-nav">
-        <button id="btn-all-back">Back</button>
-      </div>
-      <h1>All Topics</h1>
-
-      <div class="filter-group" id="difficulty-filters">
-        <button class="filter-btn" data-diff="All">All</button>
-        <button class="filter-btn" data-diff="Easy">Easy</button>
-        <button class="filter-btn" data-diff="Just right">Just right</button>
-        <button class="filter-btn" data-diff="A little challenge">A little challenge</button>
+    <!-- VIEW 2: PRACTICE SCREEN -->
+    <section id="view-practice" class="view">
+      <div class="practice-header">
+        <button id="btn-practice-back">Library</button>
+        <div id="practice-title" class="practice-title"></div>
+        <button id="btn-prev-page">Prev</button>
+        <div id="page-counter" class="page-counter">1 / 1</div>
+        <button id="btn-next-page">Next</button>
       </div>
 
-      <div id="all-topics-list" class="list-container"></div>
-    </section>
-
-    <!-- View 3: Copying Mode -->
-    <section id="view-draw" class="view">
-      <div class="header-nav">
-        <button id="btn-draw-back">Back</button>
-        <button id="btn-draw-done" class="primary">I'm Done</button>
+      <div class="mode-switch">
+        <button id="btn-mode-trace" class="active">Trace Mode</button>
+        <button id="btn-mode-side">Side-by-Side Mode</button>
       </div>
 
-      <h1 id="draw-title"></h1>
-      <div id="draw-meta" class="meta-text"></div>
+      <div id="practice-status" class="inline-message hidden"></div>
 
-      <!-- Gentle confirmation after check-in -->
-      <div id="draw-done-banner" class="inline-message hidden">
-        <div id="draw-done-text" style="margin-bottom: 12px;"></div>
-        <button id="btn-done-go-home" class="primary btn-block" style="margin-bottom: 0;">Back to Home</button>
-      </div>
-
-      <!-- Reference image area -->
-      <div id="ref-container" class="ref-container">
-        <div id="ref-empty" class="ref-empty">
-          No reference image yet
+      <!-- Workspace container -->
+      <div id="workspace" class="workspace trace-layout">
+        <!-- Trace Mode Panel (single panel with faint ref underneath canvas) -->
+        <div id="panel-trace" class="panel">
+          <div class="ref-viewport trace-bg">
+            <img id="trace-ref-img" class="ref-img-el" alt="Reference image">
+          </div>
+          <div id="trace-canvas-wrap" class="draw-canvas-wrap trace-mode">
+            <canvas id="trace-canvas" class="draw-canvas"></canvas>
+          </div>
         </div>
-        <img id="ref-image" class="ref-image hidden" alt="Reference image">
+
+        <!-- Side-by-Side Reference Panel -->
+        <div id="panel-side-ref" class="panel hidden">
+          <div class="ref-viewport">
+            <img id="side-ref-img" class="ref-img-el" alt="Reference image">
+          </div>
+        </div>
+
+        <!-- Side-by-Side Drawing Panel -->
+        <div id="panel-side-draw" class="panel hidden">
+          <div id="side-canvas-wrap" class="draw-canvas-wrap with-grid">
+            <canvas id="side-canvas" class="draw-canvas"></canvas>
+          </div>
+        </div>
       </div>
 
-      <!-- Reference image actions -->
+      <!-- Reference Controls -->
       <div class="btn-row">
-        <button id="btn-upload-ref">Upload Reference</button>
-        <button id="btn-delete-ref" class="hidden">Delete Reference</button>
-        <a id="btn-author-link" class="btn-link hidden" target="_blank" rel="noopener noreferrer">View Original Sketch</a>
-      </div>
-      <input type="file" id="ref-file-input" class="hidden-file-input" accept="image/*">
-
-      <!-- Zoom controls (shown when an image is present) -->
-      <div class="btn-row" id="zoom-controls">
-        <button id="btn-zoom-out">Zoom Out</button>
-        <button id="btn-zoom-reset">Original (100%)</button>
-        <button id="btn-zoom-in">Zoom In</button>
-      </div>
-
-      <!-- Error message (e.g., storage failure) -->
-      <div id="draw-error-msg" class="inline-message hidden"></div>
-
-      <!-- Step-by-step instructions -->
-      <div class="step-box">
-        <div id="step-counter" class="step-counter">Step 1 of 4</div>
-        <div id="step-text" class="step-text"></div>
+        <button id="btn-opacity-minus">Opacity -</button>
+        <button id="btn-opacity-label" disabled>Opacity 30%</button>
+        <button id="btn-opacity-plus">Opacity +</button>
+        <button id="btn-grid-toggle" class="hidden">Grid: On</button>
       </div>
 
       <div class="btn-row">
-        <button id="btn-step-prev">Previous Step</button>
-        <button id="btn-step-next">Next Step</button>
+        <button id="btn-zoom-out">Zoom -</button>
+        <button id="btn-zoom-label" disabled>100%</button>
+        <button id="btn-zoom-in">Zoom +</button>
+        <button id="btn-flip-h">Flip H</button>
+        <button id="btn-rotate">Rotate 90°</button>
+      </div>
+
+      <!-- Pen Tools -->
+      <div class="btn-row">
+        <button id="btn-pen-only">Pen Only: Off</button>
+        <button id="btn-brush-pencil">Pencil</button>
+        <button id="btn-brush-marker" class="active">Marker</button>
+        <button id="btn-brush-brush">Brush</button>
+        <button id="btn-brush-crayon">Crayon</button>
+      </div>
+
+      <div id="color-palette" class="swatch-row" aria-label="Color palette"></div>
+
+      <div class="btn-row">
+        <button id="btn-pen-thin">Thin</button>
+        <button id="btn-pen-med" class="active">Medium</button>
+        <button id="btn-pen-thick">Thick</button>
+        <button id="btn-eraser">Eraser</button>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-undo">Undo</button>
+        <button id="btn-clear">Clear</button>
+        <button id="btn-save-drawing" class="primary">Save My Drawing</button>
       </div>
     </section>
 
-    <!-- View 4: My Records -->
-    <section id="view-records" class="view">
-      <div class="header-nav">
-        <button id="btn-records-back">Back</button>
-      </div>
-      <h1>My Records</h1>
-
-      <div class="stats-bar">
-        <div class="stat-item">
-          <span id="records-total-count" class="stat-num">0</span>
-          <span class="stat-label">Total Drawings</span>
-        </div>
-        <div class="stat-item">
-          <span id="records-streak-count" class="stat-num">0</span>
-          <span class="stat-label">Day Streak</span>
-        </div>
-      </div>
-      <div class="gentle-note">Missing a day is okay. No need to catch up.</div>
-
-      <div id="records-list" class="list-container"></div>
-    </section>
-
-    <!-- View 5: Batch Import Images -->
-    <section id="view-batch" class="view">
-      <div class="header-nav">
-        <button id="btn-batch-back">Back</button>
-      </div>
-      <h1>Batch Import Images</h1>
-
-      <button id="btn-batch-select" class="primary btn-block">Select Multiple Images</button>
-      <input type="file" id="batch-file-input" class="hidden-file-input" accept="image/*" multiple>
-
-      <div id="batch-status-msg" class="inline-message hidden">
-        <div id="batch-status-text"></div>
-        <button id="btn-batch-done-home" class="primary btn-block hidden" style="margin-top: 12px; margin-bottom: 0;">Back to Home</button>
-      </div>
-
-      <div id="batch-list"></div>
-
-      <button id="btn-batch-save" class="primary btn-block hidden">Save All</button>
-    </section>
-
-    <!-- View 6: Backup & Restore -->
+    <!-- VIEW 3: BACKUP & RESTORE -->
     <section id="view-backup" class="view">
-      <div class="header-nav">
-        <button id="btn-backup-back">Back</button>
+      <div class="btn-row">
+        <button id="btn-backup-back">Back to Library</button>
       </div>
       <h1>Backup &amp; Restore</h1>
 
-      <div id="backup-status-msg" class="inline-message hidden">
-        <div id="backup-status-text"></div>
-        <button id="btn-backup-done-home" class="primary btn-block hidden" style="margin-top: 12px; margin-bottom: 0;">Back to Home</button>
-      </div>
+      <div id="backup-status" class="inline-message hidden"></div>
 
       <div class="box">
         <h2>Export Backup</h2>
-        <p class="meta-text">The backup file will be saved to your browser's download folder. Please keep it safe.</p>
-        <button id="btn-backup-export" class="primary btn-block" style="margin-bottom: 0;">Export Backup</button>
+        <p class="meta-text">Downloads all library images and names as a JSON file (eink-copybook-backup-YYYYMMDD.json).</p>
+        <button id="btn-export-backup" class="primary btn-block" style="margin-bottom: 0;">Export Backup</button>
       </div>
 
       <div class="box">
         <h2>Import Backup</h2>
-        <p class="meta-text">Choose a previously exported JSON backup file to validate, preview, and merge.</p>
-        <button id="btn-backup-import" class="btn-block" style="margin-bottom: 0;">Import Backup</button>
+        <p class="meta-text">Select a copybook backup JSON file to merge into your library. Duplicate images are skipped.</p>
+        <button id="btn-import-backup" class="btn-block" style="margin-bottom: 0;">Import Backup</button>
         <input type="file" id="backup-file-input" class="hidden-file-input" accept=".json,application/json">
-      </div>
-
-      <!-- Import preview and confirmation box -->
-      <div id="backup-preview-box" class="box hidden">
-        <h2>Confirm Import</h2>
-        <p id="backup-preview-text" class="meta-text"></p>
-        <div class="btn-row" style="margin-bottom: 0;">
-          <button id="btn-backup-confirm" class="primary">Merge &amp; Import</button>
-          <button id="btn-backup-cancel">Cancel</button>
-        </div>
       </div>
     </section>
 
@@ -589,566 +569,204 @@
       'use strict';
 
       // ==========================================
-      // 1. Built-in Topics (12 topics, original IDs preserved)
+      // 1. Constants & Storage Keys
       // ==========================================
-      var TOPICS = [
-        {
-          id: 1,
-          title: 'Dancing Stick-Figure Girl',
-          category: 'People',
-          difficulty: 'Easy',
-          minutes: 3,
-          authorUrl: 'https://xhslink.com/o/33qQ9n9nyYs',
-          steps: [
-            'Draw a round head slightly above the center, leaving room on top for hair.',
-            'Under the head, draw a triangle dress as the main shape of the body.',
-            'From the bottom of the dress, draw two slightly bent legs mid-step and add small feet.',
-            'From both sides of the top of the triangle, extend two arms raised up or spread out.',
-            'Finish by adding pigtails or a ponytail on the sides, two dots for eyes, and a curved smile.'
-          ]
-        },
-        {
-          id: 2,
-          title: 'Winking Girl',
-          category: 'People',
-          difficulty: 'Easy',
-          minutes: 3,
-          authorUrl: 'https://xhslink.com/o/33qQ9n9nyYs',
-          steps: [
-            'Draw a slightly flattened oval for the face, leaving space at the top for bangs and hair.',
-            'Draw neat bangs and hair hanging down on both sides to frame the cheeks.',
-            'Slightly below the middle of the face, draw a small dot for the left eye and a curved line for the winking right eye.',
-            'Draw a tiny curved smile between and below the eyes, plus two small oval blush marks on the cheeks.',
-            'Under the head, draw a short neck and the shoulder line of a round-neck shirt.'
-          ]
-        },
-        {
-          id: 3,
-          title: 'Little Sheep & Good Fortune',
-          category: 'Animals',
-          difficulty: 'Just right',
-          minutes: 8,
-          authorUrl: 'https://xhslink.com/o/7K9YvIB6ZaZ',
-          steps: [
-            'Draw a large cloud-like puff slightly below center for the sheep’s fluffy body.',
-            'Above the body, draw an oval head with a little curl on top and two drooping ears on the sides.',
-            'Add two small round eyes, a tiny upside-down triangle nose, and a gentle smile.',
-            'Under the cloud body, draw four short legs with little hooves.',
-            'Beside or above the sheep, draw a diamond frame and write the Chinese character for good fortune ("Fu") or a lucky star inside.'
-          ]
-        },
-        {
-          id: 4,
-          title: 'Winter Solstice Dumplings',
-          category: 'Food',
-          difficulty: 'Just right',
-          minutes: 6,
-          authorUrl: 'https://xhslink.com/o/7K9YvIB6ZaZ',
-          steps: [
-            'Draw a flat oval for the plate, leaving room inside for the dumplings.',
-            'Inside the plate, draw a crescent-shaped dumpling with a plump belly facing down.',
-            'Along the top edge of the dumpling, add a row of short curved lines for the pleated folds.',
-            'Overlap two or three more dumplings beside and behind it so the plate looks full.',
-            'Draw a few gently wavy vertical lines above the dumplings for warm steam.'
-          ]
-        },
-        {
-          id: 5,
-          title: 'Chubby Little Cat',
-          category: 'Animals',
-          difficulty: 'Easy',
-          minutes: 5,
-          steps: [
-            'Draw one big round circle as the overall outline of the cat’s head and chubby body.',
-            'On the top left and right of the circle, add two triangle ears with smaller triangles inside.',
-            'In the upper half, draw two round eyes, a tiny upside-down triangle nose, and a "w"-shaped mouth.',
-            'Add three short whiskers on each cheek, two little paws in front, and a curved tail at the side.'
-          ]
-        },
-        {
-          id: 6,
-          title: 'Smiling Little Flower',
-          category: 'Plants',
-          difficulty: 'Easy',
-          minutes: 4,
-          steps: [
-            'Draw a circle in the upper-middle area for the center of the flower.',
-            'Around the center, draw five or six large rounded petals touching side by side.',
-            'From the bottom of the flower, draw a gently curved stem with one oval leaf on each side.',
-            'Finish by drawing two small eyes and a big happy smile inside the center circle.'
-          ]
-        },
-        {
-          id: 7,
-          title: 'Penguin in a Scarf',
-          category: 'Animals',
-          difficulty: 'Just right',
-          minutes: 8,
-          steps: [
-            'Draw an egg shape that is narrower at the top and wider at the bottom for the penguin’s body.',
-            'Inside the lower half, draw a large heart or inverted U-shape to separate the white belly.',
-            'Across the neck, draw a thick horizontal band for the scarf and two hanging ends on one side.',
-            'Add two round eyes, a small triangle beak, and two little flippers on the sides.',
-            'Draw two flat webbed feet at the very bottom and add a few stripes on the scarf.'
-          ]
-        },
-        {
-          id: 8,
-          title: 'Bunny Holding a Carrot',
-          category: 'Animals',
-          difficulty: 'Just right',
-          minutes: 7,
-          steps: [
-            'Draw a round bunny head, then add two long ears tilting slightly outward on top.',
-            'Under the head, draw a slightly plump pear-shaped body and a tilted triangle on the chest for the carrot.',
-            'Draw a few short leaves on top of the carrot, then two little arms hugging around it.',
-            'Add two round feet at the bottom, and draw two eyes, a tiny nose, and a "Y"-shaped mouth on the face.'
-          ]
-        },
-        {
-          id: 9,
-          title: 'Cup of Hot Cocoa',
-          category: 'Everyday Objects',
-          difficulty: 'Easy',
-          minutes: 4,
-          steps: [
-            'Draw a slightly wide flat oval for the rim of the mug.',
-            'From both sides of the rim, draw lines tapering gently downward and connect them with a curved bottom.',
-            'On the right side of the mug, draw a semi-circular handle with a bit of thickness.',
-            'Inside the rim, draw two or three puffy marshmallows and add two wavy steam lines above.'
-          ]
-        },
-        {
-          id: 10,
-          title: 'Little House & Chimney',
-          category: 'Mini Scenes',
-          difficulty: 'Just right',
-          minutes: 7,
-          steps: [
-            'Draw a rectangle in the lower half of the paper for the walls of the house.',
-            'On top of the rectangle, draw a slightly wider triangle for the sloped roof.',
-            'On one side of the roof, draw a small rectangle for the chimney with a few tiny puffs of smoke rising.',
-            'In the lower center of the wall, draw an arched door with a small round doorknob.',
-            'Finish by adding a square window beside the door with a cross frame inside.'
-          ]
-        },
-        {
-          id: 11,
-          title: 'Sunflower',
-          category: 'Plants',
-          difficulty: 'A little challenge',
-          minutes: 10,
-          steps: [
-            'Draw a large circle near the top for the sunflower’s center disk.',
-            'Draw a ring of pointed, elongated oval petals around the disk, leaving slight gaps.',
-            'Behind the gaps of the first ring, add a second layer of petals so the flower looks full.',
-            'Fill the center disk with criss-crossing diagonal lines to show the sunflower seeds.',
-            'Draw a sturdy stem going down and add two large heart-shaped leaves with simple veins.'
-          ]
-        },
-        {
-          id: 12,
-          title: 'Little Bird on a Branch',
-          category: 'Animals',
-          difficulty: 'A little challenge',
-          minutes: 10,
-          steps: [
-            'Draw a slightly curved thick branch slanting across from one side, and add two or three small leaves.',
-            'Above the branch, draw a plump teardrop shape for the bird’s body and head, pointing outward for the tail.',
-            'At the bottom of the body, draw two thin legs with three short toes gripping the branch.',
-            'At the front of the head, add a sharp little triangle beak and a bright round eye.',
-            'Draw a folded semi-circular wing in the middle of the body with a few curved lines for feathers.'
-          ]
-        }
-      ];
-
-      // ==========================================
-      // 2. Storage Keys (preserved) & State Variables
-      // ==========================================
-      var STORAGE_KEYS = {
-        records: 'eink_sketch_records_v1',     // Array: [{ date: 'YYYY-MM-DD', topicId: 1, title: '...' }]
-        refs: 'eink_sketch_refs_v1',           // Object: { [topicId]: 'data:image/jpeg;base64,...' }
-        filter: 'eink_sketch_filter_v1',       // String: 'All' | 'Easy' | 'Just right' | 'A little challenge'
-        todaySwap: 'eink_sketch_today_swap_v1' // Object: { date: 'YYYY-MM-DD', topicId: 2 }
-      };
+      var LIBRARY_KEY = 'eink_copybook_library_v1';
+      var LEGACY_REFS_KEY = 'eink_sketch_refs_v1';
+      var MIGRATED_KEY = 'eink_copybook_migrated_v1';
+      var BACKUP_VERSION = 1;
 
       var ZOOM_LEVELS = [100, 150, 200, 300];
-      var currentView = 'home';
-      var previousView = 'home';
-      var currentTopic = null;
-      var currentStepIndex = 0;
-      var currentZoomIndex = 0; // Default 100%
-      var batchQueue = [];      // Queue: [{ id, file, thumbUrl, name, topicId }]
-      var batchNextId = 1;
-      var isBatchSaving = false;
-      var BACKUP_VERSION = 1;
-      var pendingBackupData = null;
+      var OPACITY_STEPS = [10, 20, 30, 40, 50, 60, 70, 80];
+      var PEN_WIDTHS = {
+        thin: 2,
+        medium: 5,
+        thick: 10
+      };
+      var PEN_COLORS = [
+        { name: 'Black', value: '#000000' },
+        { name: 'Gray', value: '#666666' },
+        { name: 'Red', value: '#c62828' },
+        { name: 'Pink', value: '#d81b60' },
+        { name: 'Orange', value: '#ef6c00' },
+        { name: 'Brown', value: '#6d4c41' },
+        { name: 'Green', value: '#2e7d32' },
+        { name: 'Blue', value: '#1565c0' },
+        { name: 'Purple', value: '#6a1b9a' }
+      ];
+
+      // Legacy topic ID to readable name map (for one-time migration only)
+      var LEGACY_NAMES = {
+        '1': 'Dancing Stick-Figure Girl',
+        '2': 'Winking Girl',
+        '3': 'Little Sheep & Good Fortune',
+        '4': 'Winter Solstice Dumplings',
+        '5': 'Chubby Little Cat',
+        '6': 'Smiling Little Flower',
+        '7': 'Penguin in a Scarf',
+        '8': 'Bunny Holding a Carrot',
+        '9': 'Cup of Hot Cocoa',
+        '10': 'Little House & Chimney',
+        '11': 'Sunflower',
+        '12': 'Little Bird on a Branch'
+      };
 
       // ==========================================
-      // 3. Date & localStorage Helpers
+      // 2. App State
       // ==========================================
-      function getTodayStr() {
-        var now = new Date();
-        var y = now.getFullYear();
-        var m = String(now.getMonth() + 1);
-        var d = String(now.getDate());
-        if (m.length < 2) m = '0' + m;
-        if (d.length < 2) d = '0' + d;
-        return y + '-' + m + '-' + d;
-      }
+      var library = []; // Array of { id, name, dataUrl, size, createdAt }
+      var currentIndex = 0;
+      var practiceMode = 'trace'; // 'trace' | 'side'
+      var opacityIndex = 2;       // default 30%
+      var zoomIndex = 0;          // default 100%
+      var flipH = false;
+      var rotation = 0;           // 0, 90, 180, 270
+      var showGrid = true;
 
-      function getTodayDisplayStr() {
-        var now = new Date();
-        var days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-        var months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-        return days[now.getDay()] + ', ' + months[now.getMonth()] + ' ' + now.getDate() + ', ' + now.getFullYear();
-      }
+      var penSizeKey = 'medium';
+      var penColor = '#000000';
+      var brushType = 'marker'; // 'pencil' | 'marker' | 'brush' | 'crayon'
+      var penOnly = false;
+      var isEraser = false;
 
-      function readJSON(key, fallback) {
+      // Drawing stroke history stored in normalized coordinates (0..1) so resizing never loses strokes
+      var strokes = []; // [{ tool, brush, color, width, points: [{x, y, p}] }]
+      var activeStroke = null;
+      var activePointerId = null;
+
+      var renameTargetId = null;
+      var deleteTargetId = null;
+
+      // ==========================================
+      // 3. Storage Helpers & Migration
+      // ==========================================
+      function loadLibrary() {
         try {
-          var raw = localStorage.getItem(key);
-          if (!raw) return fallback;
-          return JSON.parse(raw);
-        } catch (e) {
-          return fallback;
-        }
+          var raw = localStorage.getItem(LIBRARY_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              library = parsed;
+              return;
+            }
+          }
+        } catch (e) {}
+        library = [];
       }
 
-      function writeJSON(key, value) {
+      function saveLibrary() {
         try {
-          localStorage.setItem(key, JSON.stringify(value));
+          localStorage.setItem(LIBRARY_KEY, JSON.stringify(library));
           return true;
         } catch (e) {
           return false;
         }
       }
 
-      function getRecords() {
-        return readJSON(STORAGE_KEYS.records, []);
-      }
-
-      function getRefs() {
-        return readJSON(STORAGE_KEYS.refs, {});
-      }
-
-      function getFilter() {
+      function migrateLegacyImages() {
         try {
-          var val = localStorage.getItem(STORAGE_KEYS.filter);
-          if (val === 'Easy' || val === 'Just right' || val === 'A little challenge' || val === 'All') {
-            return val;
+          if (localStorage.getItem(MIGRATED_KEY) === '1') return;
+          var raw = localStorage.getItem(LEGACY_REFS_KEY);
+          if (!raw) {
+            localStorage.setItem(MIGRATED_KEY, '1');
+            return;
           }
-          // Map any legacy Chinese filter values gracefully
-          if (val === '轻松') return 'Easy';
-          if (val === '刚刚好') return 'Just right';
-          if (val === '挑战一点') return 'A little challenge';
-        } catch (e) {}
-        return 'All';
-      }
-
-      function setFilter(val) {
-        try {
-          localStorage.setItem(STORAGE_KEYS.filter, val);
-        } catch (e) {}
-      }
-
-      function findTopicById(id) {
-        for (var i = 0; i < TOPICS.length; i++) {
-          if (TOPICS[i].id === id) return TOPICS[i];
+          var oldRefs = JSON.parse(raw);
+          if (oldRefs && typeof oldRefs === 'object') {
+            var keys = Object.keys(oldRefs);
+            var added = 0;
+            for (var i = 0; i < keys.length; i++) {
+              var k = keys[i];
+              var dataUrl = oldRefs[k];
+              if (typeof dataUrl === 'string' && dataUrl.indexOf('data:image/') === 0) {
+                var name = LEGACY_NAMES[k] || ('Migrated Sketch ' + k);
+                if (!hasDuplicate(name, dataUrl.length)) {
+                  library.push({
+                    id: 'mig_' + k + '_' + Date.now() + '_' + i,
+                    name: name,
+                    dataUrl: dataUrl,
+                    size: dataUrl.length,
+                    createdAt: Date.now()
+                  });
+                  added++;
+                }
+              }
+            }
+            if (added > 0) {
+              saveLibrary();
+              showMessage('library-status', 'Migrated ' + added + ' image' + (added === 1 ? '' : 's') + ' from your previous library.');
+            }
+          }
+          localStorage.setItem(MIGRATED_KEY, '1');
+        } catch (e) {
+          // Ignore migration errors so app still starts cleanly
         }
-        return TOPICS[0];
       }
 
-      // Deterministically pick today's topic based on the date string
-      function getDeterministicTodayTopic(dateStr) {
-        var hash = 0;
-        for (var i = 0; i < dateStr.length; i++) {
-          hash = (hash * 31 + dateStr.charCodeAt(i)) % 100000;
-        }
-        var idx = hash % TOPICS.length;
-        return TOPICS[idx];
-      }
-
-      function getTodayTopic() {
-        var today = getTodayStr();
-        var swap = readJSON(STORAGE_KEYS.todaySwap, null);
-        if (swap && swap.date === today && swap.topicId) {
-          return findTopicById(swap.topicId);
-        }
-        return getDeterministicTodayTopic(today);
-      }
-
-      function swapTodayTopic() {
-        var current = getTodayTopic();
-        var currentIndex = 0;
-        for (var i = 0; i < TOPICS.length; i++) {
-          if (TOPICS[i].id === current.id) {
-            currentIndex = i;
-            break;
+      function hasDuplicate(name, size) {
+        for (var i = 0; i < library.length; i++) {
+          if (library[i].name === name && library[i].size === size) {
+            return true;
           }
         }
-        var nextTopic = TOPICS[(currentIndex + 1) % TOPICS.length];
-        writeJSON(STORAGE_KEYS.todaySwap, {
-          date: getTodayStr(),
-          topicId: nextTopic.id
-        });
-        renderHome();
-      }
-
-      // Calculate total drawings and day streak
-      function calcStats() {
-        var records = getRecords();
-        var total = records.length;
-
-        var dateMap = {};
-        for (var i = 0; i < records.length; i++) {
-          if (records[i].date) {
-            dateMap[records[i].date] = true;
-          }
-        }
-
-        var streak = 0;
-        var checkDate = new Date();
-        function fmt(d) {
-          var y = d.getFullYear();
-          var m = String(d.getMonth() + 1);
-          var day = String(d.getDate());
-          if (m.length < 2) m = '0' + m;
-          if (day.length < 2) day = '0' + day;
-          return y + '-' + m + '-' + day;
-        }
-
-        var todayStr = fmt(checkDate);
-        if (!dateMap[todayStr]) {
-          // If not drawn yet today, count streak starting from yesterday
-          checkDate.setDate(checkDate.getDate() - 1);
-        }
-
-        while (dateMap[fmt(checkDate)]) {
-          streak++;
-          checkDate.setDate(checkDate.getDate() - 1);
-        }
-
-        return { total: total, streak: streak };
+        return false;
       }
 
       // ==========================================
-      // 4. View Switching
+      // 4. UI Helpers
       // ==========================================
-      function showView(name) {
-        if (name !== currentView) {
-          previousView = currentView;
-          currentView = name;
-        }
+      function showView(viewName) {
         var views = document.querySelectorAll('.view');
         for (var i = 0; i < views.length; i++) {
           views[i].classList.remove('active');
         }
-        var target = document.getElementById('view-' + name);
-        if (target) {
-          target.classList.add('active');
-        }
+        var el = document.getElementById('view-' + viewName);
+        if (el) el.classList.add('active');
         window.scrollTo(0, 0);
 
-        if (name === 'home') renderHome();
-        if (name === 'all') renderAllTopics();
-        if (name === 'records') renderRecords();
-        if (name === 'batch') renderBatchView();
-        if (name === 'backup') renderBackupView();
-      }
-
-      // ==========================================
-      // 5. Render Views
-      // ==========================================
-      function renderHome() {
-        document.getElementById('home-date').textContent = getTodayDisplayStr();
-        var topic = getTodayTopic();
-        document.getElementById('home-today-title').textContent = topic.title;
-        document.getElementById('home-today-meta').textContent =
-          topic.category + ' · ' + topic.difficulty + ' · ~' + topic.minutes + ' min';
-
-        var stats = calcStats();
-        document.getElementById('home-total-count').textContent = String(stats.total);
-        document.getElementById('home-streak-count').textContent = String(stats.streak);
-      }
-
-      function renderAllTopics() {
-        var currentFilter = getFilter();
-        var filterBtns = document.querySelectorAll('#difficulty-filters .filter-btn');
-        for (var i = 0; i < filterBtns.length; i++) {
-          var btn = filterBtns[i];
-          if (btn.getAttribute('data-diff') === currentFilter) {
-            btn.classList.add('active');
-          } else {
-            btn.classList.remove('active');
-          }
-        }
-
-        var listEl = document.getElementById('all-topics-list');
-        listEl.innerHTML = '';
-
-        var filtered = [];
-        for (var j = 0; j < TOPICS.length; j++) {
-          if (currentFilter === 'All' || TOPICS[j].difficulty === currentFilter) {
-            filtered.push(TOPICS[j]);
-          }
-        }
-
-        if (filtered.length === 0) {
-          var emptyDiv = document.createElement('div');
-          emptyDiv.className = 'record-row';
-          emptyDiv.textContent = 'No topics found for this difficulty.';
-          listEl.appendChild(emptyDiv);
-          return;
-        }
-
-        for (var k = 0; k < filtered.length; k++) {
-          (function (t) {
-            var rowBtn = document.createElement('button');
-            rowBtn.className = 'list-row';
-            rowBtn.innerHTML =
-              '<span class="list-row-title">' + escapeHtml(t.title) + '</span>' +
-              '<span class="list-row-meta">' + escapeHtml(t.difficulty) + ' · ~' + t.minutes + ' min</span>';
-            rowBtn.addEventListener('click', function () {
-              openDrawView(t, 'all');
-            });
-            listEl.appendChild(rowBtn);
-          })(filtered[k]);
+        if (viewName === 'library') {
+          renderLibrary();
+        } else if (viewName === 'practice') {
+          renderPractice();
+        } else if (viewName === 'backup') {
+          hideMessage('backup-status');
         }
       }
 
-      function openDrawView(topic, fromView) {
-        currentTopic = topic;
-        currentStepIndex = 0;
-        currentZoomIndex = 0;
-        previousView = fromView || currentView;
-
-        document.getElementById('draw-done-banner').classList.add('hidden');
-        document.getElementById('draw-error-msg').classList.add('hidden');
-
-        renderDrawView();
-        showView('draw');
-        previousView = fromView || 'home';
-      }
-
-      function renderDrawView() {
-        if (!currentTopic) return;
-
-        document.getElementById('draw-title').textContent = currentTopic.title;
-        document.getElementById('draw-meta').textContent =
-          currentTopic.difficulty + ' · Est. ' + currentTopic.minutes + ' min';
-
-        // Original author link button
-        var authorBtn = document.getElementById('btn-author-link');
-        if (currentTopic.authorUrl) {
-          authorBtn.href = currentTopic.authorUrl;
-          authorBtn.classList.remove('hidden');
-        } else {
-          authorBtn.removeAttribute('href');
-          authorBtn.classList.add('hidden');
-        }
-
-        // Reference image display
-        var refs = getRefs();
-        var dataUrl = refs[String(currentTopic.id)];
-        var refEmpty = document.getElementById('ref-empty');
-        var refImg = document.getElementById('ref-image');
-        var delBtn = document.getElementById('btn-delete-ref');
-        var zoomControls = document.getElementById('zoom-controls');
-
-        if (dataUrl) {
-          refEmpty.classList.add('hidden');
-          refImg.classList.remove('hidden');
-          refImg.src = dataUrl;
-          delBtn.classList.remove('hidden');
-          zoomControls.classList.remove('hidden');
-          applyZoom();
-        } else {
-          refEmpty.classList.remove('hidden');
-          refImg.classList.add('hidden');
-          refImg.removeAttribute('src');
-          delBtn.classList.add('hidden');
-          zoomControls.classList.add('hidden');
-        }
-
-        renderStep();
-      }
-
-      function applyZoom() {
-        var zoom = ZOOM_LEVELS[currentZoomIndex];
-        var refImg = document.getElementById('ref-image');
-        refImg.style.width = zoom + '%';
-
-        document.getElementById('btn-zoom-reset').textContent = 'Original (' + zoom + '%)';
-        document.getElementById('btn-zoom-out').disabled = (currentZoomIndex <= 0);
-        document.getElementById('btn-zoom-in').disabled = (currentZoomIndex >= ZOOM_LEVELS.length - 1);
-      }
-
-      function renderStep() {
-        if (!currentTopic) return;
-        var totalSteps = currentTopic.steps.length;
-        document.getElementById('step-counter').textContent =
-          'Step ' + (currentStepIndex + 1) + ' of ' + totalSteps;
-        document.getElementById('step-text').textContent = currentTopic.steps[currentStepIndex];
-
-        document.getElementById('btn-step-prev').disabled = (currentStepIndex <= 0);
-        document.getElementById('btn-step-next').disabled = (currentStepIndex >= totalSteps - 1);
-      }
-
-      function renderRecords() {
-        var stats = calcStats();
-        document.getElementById('records-total-count').textContent = String(stats.total);
-        document.getElementById('records-streak-count').textContent = String(stats.streak);
-
-        var listEl = document.getElementById('records-list');
-        listEl.innerHTML = '';
-
-        var records = getRecords().slice();
-        records.sort(function (a, b) {
-          if (a.date < b.date) return 1;
-          if (a.date > b.date) return -1;
-          return 0;
-        });
-
-        if (records.length === 0) {
-          var emptyDiv = document.createElement('div');
-          emptyDiv.className = 'record-row';
-          emptyDiv.textContent = 'No records yet. Your first finished drawing will appear here.';
-          listEl.appendChild(emptyDiv);
-          return;
-        }
-
-        for (var i = 0; i < records.length; i++) {
-          var rec = records[i];
-          var displayTitle = rec.topicId ? findTopicById(rec.topicId).title : rec.title;
-          var row = document.createElement('div');
-          row.className = 'record-row';
-          row.innerHTML =
-            '<strong>' + escapeHtml(rec.date) + '</strong> &nbsp; ' + escapeHtml(displayTitle);
-          listEl.appendChild(row);
-        }
-      }
-
-      function showDrawError(msg) {
-        var el = document.getElementById('draw-error-msg');
-        el.textContent = msg;
+      function showMessage(id, text) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = text;
         el.classList.remove('hidden');
       }
 
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+      function hideMessage(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('hidden');
+      }
+
+      function getCompactDateStr() {
+        var d = new Date();
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1);
+        var day = String(d.getDate());
+        if (m.length < 2) m = '0' + m;
+        if (day.length < 2) day = '0' + day;
+        return '' + y + m + day;
+      }
+
+      function cleanFileName(name) {
+        if (!name) return 'Sketch';
+        var dot = name.lastIndexOf('.');
+        if (dot > 0) return name.slice(0, dot);
+        return name;
       }
 
       // ==========================================
-      // 6. Image Upload & Canvas Compression (max 1200px)
+      // 5. Image Downscaling (Canvas max 1200px)
       // ==========================================
-      function handleFileUpload(file) {
-        if (!file || !currentTopic) return;
-        document.getElementById('draw-error-msg').classList.add('hidden');
-
+      function compressImageFile(file, callback) {
         var reader = new FileReader();
         reader.onload = function (evt) {
           var img = new Image();
@@ -1157,7 +775,6 @@
               var maxSide = 1200;
               var w = img.width;
               var h = img.height;
-
               if (w > maxSide || h > maxSide) {
                 if (w >= h) {
                   h = Math.round((h * maxSide) / w);
@@ -1167,7 +784,6 @@
                   h = maxSide;
                 }
               }
-
               var canvas = document.createElement('canvas');
               canvas.width = w;
               canvas.height = h;
@@ -1175,666 +791,832 @@
               ctx.fillStyle = '#ffffff';
               ctx.fillRect(0, 0, w, h);
               ctx.drawImage(img, 0, 0, w, h);
-
-              var compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
-
-              var refs = getRefs();
-              refs[String(currentTopic.id)] = compressedDataUrl;
-              var ok = writeJSON(STORAGE_KEYS.refs, refs);
-              if (!ok) {
-                showDrawError('Storage is full. Could not save this reference image. Try deleting an old image first.');
-                return;
-              }
-              currentZoomIndex = 0;
-              renderDrawView();
+              var dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+              callback(null, dataUrl);
             } catch (err) {
-              showDrawError('Failed to process image. Please try a different image.');
+              callback('Failed to process image.');
             }
           };
           img.onerror = function () {
-            showDrawError('Could not read this image. Please make sure it is a standard image format.');
+            callback('Could not read image file.');
           };
           img.src = evt.target.result;
         };
         reader.onerror = function () {
-          showDrawError('Failed to read file. Please try again.');
+          callback('Failed to read file.');
         };
         reader.readAsDataURL(file);
       }
 
-      // ==========================================
-      // 7. Check-in Logic (once per topic per day)
-      // ==========================================
-      function handleDoneDrawing() {
-        if (!currentTopic) return;
-        var today = getTodayStr();
-        var records = getRecords();
+      function handleAddImages(fileList) {
+        if (!fileList || fileList.length === 0) return;
+        hideMessage('library-status');
 
-        var exists = false;
-        for (var i = 0; i < records.length; i++) {
-          if (records[i].date === today && records[i].topicId === currentTopic.id) {
-            exists = true;
-            break;
+        var files = [];
+        for (var i = 0; i < fileList.length; i++) {
+          if (!fileList[i].type || fileList[i].type.indexOf('image/') === 0) {
+            files.push(fileList[i]);
           }
         }
-
-        if (!exists) {
-          records.push({
-            date: today,
-            topicId: currentTopic.id,
-            title: currentTopic.title
-          });
-          writeJSON(STORAGE_KEYS.records, records);
-        }
-
-        var banner = document.getElementById('draw-done-banner');
-        var textEl = document.getElementById('draw-done-text');
-        if (exists) {
-          textEl.textContent = 'Already logged "' + currentTopic.title + '" today. Enjoy drawing at your own pace.';
-        } else {
-          textEl.textContent = 'Nice work! Logged "' + currentTopic.title + '" for today.';
-        }
-        banner.classList.remove('hidden');
-        window.scrollTo(0, 0);
-      }
-
-      // ==========================================
-      // 7.5 Batch Import Logic
-      // ==========================================
-      function showBatchStatus(text, showHomeBtn) {
-        var box = document.getElementById('batch-status-msg');
-        var textEl = document.getElementById('batch-status-text');
-        var homeBtn = document.getElementById('btn-batch-done-home');
-        textEl.textContent = text;
-        box.classList.remove('hidden');
-        if (showHomeBtn) {
-          homeBtn.classList.remove('hidden');
-        } else {
-          homeBtn.classList.add('hidden');
-        }
-      }
-
-      function hideBatchStatus() {
-        document.getElementById('batch-status-msg').classList.add('hidden');
-        document.getElementById('btn-batch-done-home').classList.add('hidden');
-      }
-
-      function handleBatchFilesSelected(files) {
-        if (!files || files.length === 0) return;
-        hideBatchStatus();
-
-        var addedCount = 0;
-        for (var i = 0; i < files.length; i++) {
-          var f = files[i];
-          if (f.type && f.type.indexOf('image/') !== 0) {
-            continue;
-          }
-          (function (file) {
-            var reader = new FileReader();
-            reader.onload = function (evt) {
-              batchQueue.push({
-                id: batchNextId++,
-                file: file,
-                thumbUrl: evt.target.result,
-                name: file.name || ('Image ' + batchNextId),
-                topicId: ''
-              });
-              renderBatchView();
-            };
-            reader.readAsDataURL(file);
-          })(f);
-          addedCount++;
-        }
-
-        if (addedCount === 0) {
-          showBatchStatus('No valid image files found. Please select again.', false);
-        }
-      }
-
-      function renderBatchView() {
-        var listEl = document.getElementById('batch-list');
-        var saveBtn = document.getElementById('btn-batch-save');
-        listEl.innerHTML = '';
-
-        if (batchQueue.length === 0) {
-          saveBtn.classList.add('hidden');
+        if (files.length === 0) {
+          showMessage('library-status', 'No valid image files selected.');
           return;
         }
 
-        saveBtn.classList.remove('hidden');
-        saveBtn.disabled = isBatchSaving;
+        var idx = 0;
+        var added = 0;
+        var storageFull = false;
 
-        var refs = getRefs();
-
-        for (var i = 0; i < batchQueue.length; i++) {
-          (function (item) {
-            var card = document.createElement('div');
-            card.className = 'batch-item';
-
-            var topRow = document.createElement('div');
-            topRow.className = 'batch-row-top';
-
-            var img = document.createElement('img');
-            img.className = 'batch-thumb';
-            img.src = item.thumbUrl;
-            img.alt = item.name;
-
-            var info = document.createElement('div');
-            info.className = 'batch-info';
-
-            var nameEl = document.createElement('div');
-            nameEl.className = 'batch-filename';
-            nameEl.textContent = item.name;
-            info.appendChild(nameEl);
-
-            if (item.topicId && refs[String(item.topicId)]) {
-              var warnEl = document.createElement('div');
-              warnEl.className = 'batch-warning';
-              warnEl.textContent = 'Will overwrite existing image';
-              info.appendChild(warnEl);
+        function next() {
+          if (idx >= files.length) {
+            renderLibrary();
+            if (storageFull) {
+              showMessage('library-status', 'Storage is full. Added ' + added + ' image' + (added === 1 ? '' : 's') + '. Delete old images to free space.');
+            } else {
+              showMessage('library-status', 'Added ' + added + ' image' + (added === 1 ? '' : 's') + ' to your copybook.');
             }
-
-            topRow.appendChild(img);
-            topRow.appendChild(info);
-            card.appendChild(topRow);
-
-            var select = document.createElement('select');
-            select.className = 'batch-select';
-            select.disabled = isBatchSaving;
-
-            var optNone = document.createElement('option');
-            optNone.value = '';
-            optNone.textContent = "Don't import";
-            select.appendChild(optNone);
-
-            for (var t = 0; t < TOPICS.length; t++) {
-              var opt = document.createElement('option');
-              opt.value = String(TOPICS[t].id);
-              opt.textContent = TOPICS[t].title;
-              if (String(item.topicId) === String(TOPICS[t].id)) {
-                opt.selected = true;
-              }
-              select.appendChild(opt);
-            }
-
-            select.addEventListener('change', function () {
-              item.topicId = this.value;
-              renderBatchView();
-            });
-            card.appendChild(select);
-
-            var removeBtn = document.createElement('button');
-            removeBtn.className = 'btn-block';
-            removeBtn.style.marginBottom = '0';
-            removeBtn.textContent = 'Remove';
-            removeBtn.disabled = isBatchSaving;
-            removeBtn.addEventListener('click', function () {
-              var newQueue = [];
-              for (var q = 0; q < batchQueue.length; q++) {
-                if (batchQueue[q].id !== item.id) {
-                  newQueue.push(batchQueue[q]);
-                }
-              }
-              batchQueue = newQueue;
-              renderBatchView();
-            });
-            card.appendChild(removeBtn);
-
-            listEl.appendChild(card);
-          })(batchQueue[i]);
-        }
-      }
-
-      function compressDataUrl(dataUrl, callback) {
-        var img = new Image();
-        img.onload = function () {
-          try {
-            var maxSide = 1200;
-            var w = img.width;
-            var h = img.height;
-
-            if (w > maxSide || h > maxSide) {
-              if (w >= h) {
-                h = Math.round((h * maxSide) / w);
-                w = maxSide;
-              } else {
-                w = Math.round((w * maxSide) / h);
-                h = maxSide;
-              }
-            }
-
-            var canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            var ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(0, 0, w, h);
-            ctx.drawImage(img, 0, 0, w, h);
-
-            var compressed = canvas.toDataURL('image/jpeg', 0.8);
-            callback(null, compressed);
-          } catch (err) {
-            callback('Failed to compress image');
-          }
-        };
-        img.onerror = function () {
-          callback('Failed to read image');
-        };
-        img.src = dataUrl;
-      }
-
-      function handleBatchSaveAll() {
-        if (isBatchSaving) return;
-
-        var targets = [];
-        for (var i = 0; i < batchQueue.length; i++) {
-          if (batchQueue[i].topicId) {
-            targets.push(batchQueue[i]);
-          }
-        }
-
-        if (targets.length === 0) {
-          showBatchStatus('Please select a topic for at least one image first.', false);
-          window.scrollTo(0, 0);
-          return;
-        }
-
-        isBatchSaving = true;
-        renderBatchView();
-
-        var total = targets.length;
-        var currentIndex = 0;
-        var savedCount = 0;
-        var refs = getRefs();
-
-        function processNext() {
-          if (currentIndex >= total) {
-            isBatchSaving = false;
-            batchQueue = [];
-            renderBatchView();
-            showBatchStatus('Imported ' + savedCount + ' reference image' + (savedCount === 1 ? '' : 's') + '.', true);
-            window.scrollTo(0, 0);
             return;
           }
-
-          var item = targets[currentIndex];
-          showBatchStatus('Saving ' + (currentIndex + 1) + ' / ' + total, false);
-
-          compressDataUrl(item.thumbUrl, function (err, compressed) {
-            if (!err && compressed) {
-              refs[String(item.topicId)] = compressed;
-              var ok = writeJSON(STORAGE_KEYS.refs, refs);
-              if (!ok) {
-                isBatchSaving = false;
-                renderBatchView();
-                showBatchStatus('Storage is full. Saved ' + savedCount + ' image(s). Try deleting some old images first.', true);
-                window.scrollTo(0, 0);
+          var f = files[idx];
+          showMessage('library-status', 'Processing ' + (idx + 1) + ' / ' + files.length + '...');
+          compressImageFile(f, function (err, dataUrl) {
+            if (!err && dataUrl) {
+              library.push({
+                id: 'img_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 10000),
+                name: cleanFileName(f.name),
+                dataUrl: dataUrl,
+                size: dataUrl.length,
+                createdAt: Date.now()
+              });
+              if (!saveLibrary()) {
+                library.pop();
+                storageFull = true;
+                idx = files.length;
+                next();
                 return;
               }
-              savedCount++;
+              added++;
             }
-            currentIndex++;
-            processNext();
+            idx++;
+            next();
           });
         }
-
-        processNext();
+        next();
       }
 
       // ==========================================
-      // 7.6 Backup & Restore Logic
+      // 6. Render Library Home
       // ==========================================
-      function showBackupStatus(text, showHomeBtn) {
-        var box = document.getElementById('backup-status-msg');
-        var textEl = document.getElementById('backup-status-text');
-        var homeBtn = document.getElementById('btn-backup-done-home');
-        textEl.textContent = text;
-        box.classList.remove('hidden');
-        if (showHomeBtn) {
-          homeBtn.classList.remove('hidden');
-        } else {
-          homeBtn.classList.add('hidden');
+      function renderLibrary() {
+        var grid = document.getElementById('library-grid');
+        var empty = document.getElementById('library-empty');
+        grid.innerHTML = '';
+
+        if (library.length === 0) {
+          empty.classList.remove('hidden');
+          return;
+        }
+        empty.classList.add('hidden');
+
+        for (var i = 0; i < library.length; i++) {
+          (function (item, idx) {
+            var card = document.createElement('div');
+            card.className = 'lib-card';
+
+            var thumbBtn = document.createElement('button');
+            thumbBtn.className = 'lib-thumb-btn';
+            thumbBtn.setAttribute('aria-label', 'Practice ' + item.name);
+            var img = document.createElement('img');
+            img.className = 'lib-thumb';
+            img.src = item.dataUrl;
+            img.alt = item.name;
+            thumbBtn.appendChild(img);
+            thumbBtn.addEventListener('click', function () {
+              openPractice(idx);
+            });
+
+            var body = document.createElement('div');
+            body.className = 'lib-card-body';
+
+            var nameEl = document.createElement('div');
+            nameEl.className = 'lib-name';
+            nameEl.textContent = item.name;
+
+            var actions = document.createElement('div');
+            actions.className = 'lib-actions';
+
+            var renameBtn = document.createElement('button');
+            renameBtn.textContent = 'Rename';
+            renameBtn.addEventListener('click', function () {
+              openRenameDialog(item);
+            });
+
+            var deleteBtn = document.createElement('button');
+            deleteBtn.textContent = 'Delete';
+            deleteBtn.addEventListener('click', function () {
+              openDeleteDialog(item);
+            });
+
+            actions.appendChild(renameBtn);
+            actions.appendChild(deleteBtn);
+
+            body.appendChild(nameEl);
+            body.appendChild(actions);
+
+            card.appendChild(thumbBtn);
+            card.appendChild(body);
+            grid.appendChild(card);
+          })(library[i], i);
         }
       }
 
-      function hideBackupStatus() {
-        document.getElementById('backup-status-msg').classList.add('hidden');
-        document.getElementById('btn-backup-done-home').classList.add('hidden');
+      function openRenameDialog(item) {
+        renameTargetId = item.id;
+        document.getElementById('delete-box').classList.add('hidden');
+        document.getElementById('rename-input').value = item.name;
+        document.getElementById('rename-box').classList.remove('hidden');
+        document.getElementById('rename-input').focus();
       }
 
-      function renderBackupView() {
-        hideBackupStatus();
-        pendingBackupData = null;
-        document.getElementById('backup-preview-box').classList.add('hidden');
+      function openDeleteDialog(item) {
+        deleteTargetId = item.id;
+        document.getElementById('rename-box').classList.add('hidden');
+        document.getElementById('delete-box-text').textContent = 'Delete "' + item.name + '" from your copybook?';
+        document.getElementById('delete-box').classList.remove('hidden');
       }
 
-      function getCompactDateStr() {
-        var now = new Date();
-        var y = now.getFullYear();
-        var m = String(now.getMonth() + 1);
-        var d = String(now.getDate());
-        if (m.length < 2) m = '0' + m;
-        if (d.length < 2) d = '0' + d;
-        return '' + y + m + d;
+      // ==========================================
+      // 7. Practice Screen & Canvas Drawing
+      // ==========================================
+      function openPractice(idx) {
+        if (library.length === 0) return;
+        currentIndex = Math.max(0, Math.min(idx, library.length - 1));
+        resetPageTransforms();
+        clearStrokesOnly();
+        hideMessage('practice-status');
+        showView('practice');
       }
 
-      function handleExportBackup() {
-        hideBackupStatus();
+      function resetPageTransforms() {
+        zoomIndex = 0;
+        flipH = false;
+        rotation = 0;
+      }
+
+      function getActiveCanvas() {
+        return practiceMode === 'trace'
+          ? document.getElementById('trace-canvas')
+          : document.getElementById('side-canvas');
+      }
+
+      function renderPractice() {
+        if (library.length === 0) {
+          showView('library');
+          return;
+        }
+        var item = library[currentIndex];
+        document.getElementById('practice-title').textContent = item.name;
+        document.getElementById('page-counter').textContent = (currentIndex + 1) + ' / ' + library.length;
+        document.getElementById('btn-prev-page').disabled = (currentIndex <= 0);
+        document.getElementById('btn-next-page').disabled = (currentIndex >= library.length - 1);
+
+        var workspace = document.getElementById('workspace');
+        var panelTrace = document.getElementById('panel-trace');
+        var panelSideRef = document.getElementById('panel-side-ref');
+        var panelSideDraw = document.getElementById('panel-side-draw');
+
+        var btnTrace = document.getElementById('btn-mode-trace');
+        var btnSide = document.getElementById('btn-mode-side');
+
+        var btnOpMinus = document.getElementById('btn-opacity-minus');
+        var btnOpLabel = document.getElementById('btn-opacity-label');
+        var btnOpPlus = document.getElementById('btn-opacity-plus');
+        var btnGrid = document.getElementById('btn-grid-toggle');
+
+        if (practiceMode === 'trace') {
+          workspace.classList.remove('side-by-side');
+          panelTrace.classList.remove('hidden');
+          panelSideRef.classList.add('hidden');
+          panelSideDraw.classList.add('hidden');
+
+          btnTrace.classList.add('active');
+          btnSide.classList.remove('active');
+
+          btnOpMinus.classList.remove('hidden');
+          btnOpLabel.classList.remove('hidden');
+          btnOpPlus.classList.remove('hidden');
+          btnGrid.classList.add('hidden');
+
+          var traceImg = document.getElementById('trace-ref-img');
+          traceImg.src = item.dataUrl;
+          applyRefStyle(traceImg, true);
+        } else {
+          workspace.classList.add('side-by-side');
+          panelTrace.classList.add('hidden');
+          panelSideRef.classList.remove('hidden');
+          panelSideDraw.classList.remove('hidden');
+
+          btnTrace.classList.remove('active');
+          btnSide.classList.add('active');
+
+          btnOpMinus.classList.add('hidden');
+          btnOpLabel.classList.add('hidden');
+          btnOpPlus.classList.add('hidden');
+          btnGrid.classList.remove('hidden');
+          btnGrid.textContent = showGrid ? 'Grid: On' : 'Grid: Off';
+
+          var sideWrap = document.getElementById('side-canvas-wrap');
+          if (showGrid) {
+            sideWrap.classList.add('with-grid');
+          } else {
+            sideWrap.classList.remove('with-grid');
+          }
+
+          var sideImg = document.getElementById('side-ref-img');
+          sideImg.src = item.dataUrl;
+          applyRefStyle(sideImg, false);
+        }
+
+        document.getElementById('btn-opacity-label').textContent = 'Opacity ' + OPACITY_STEPS[opacityIndex] + '%';
+        document.getElementById('btn-opacity-minus').disabled = (opacityIndex <= 0);
+        document.getElementById('btn-opacity-plus').disabled = (opacityIndex >= OPACITY_STEPS.length - 1);
+
+        document.getElementById('btn-zoom-label').textContent = ZOOM_LEVELS[zoomIndex] + '%';
+        document.getElementById('btn-zoom-out').disabled = (zoomIndex <= 0);
+        document.getElementById('btn-zoom-in').disabled = (zoomIndex >= ZOOM_LEVELS.length - 1);
+
+        updatePenButtons();
+        resizeAndRedrawCanvas();
+      }
+
+      function applyRefStyle(imgEl, isTrace) {
+        var zoom = ZOOM_LEVELS[zoomIndex];
+        imgEl.style.width = zoom + '%';
+        imgEl.style.height = 'auto';
+        imgEl.style.opacity = isTrace ? String(OPACITY_STEPS[opacityIndex] / 100) : '1';
+        var scaleX = flipH ? -1 : 1;
+        imgEl.style.transform = 'scaleX(' + scaleX + ') rotate(' + rotation + 'deg)';
+      }
+
+      function updatePenButtons() {
+        document.getElementById('btn-pen-only').textContent = penOnly ? 'Pen Only: On' : 'Pen Only: Off';
+        document.getElementById('btn-pen-only').classList.toggle('active', penOnly);
+
+        document.getElementById('btn-brush-pencil').classList.toggle('active', !isEraser && brushType === 'pencil');
+        document.getElementById('btn-brush-marker').classList.toggle('active', !isEraser && brushType === 'marker');
+        document.getElementById('btn-brush-brush').classList.toggle('active', !isEraser && brushType === 'brush');
+        document.getElementById('btn-brush-crayon').classList.toggle('active', !isEraser && brushType === 'crayon');
+
+        document.getElementById('btn-pen-thin').classList.toggle('active', !isEraser && penSizeKey === 'thin');
+        document.getElementById('btn-pen-med').classList.toggle('active', !isEraser && penSizeKey === 'medium');
+        document.getElementById('btn-pen-thick').classList.toggle('active', !isEraser && penSizeKey === 'thick');
+        document.getElementById('btn-eraser').classList.toggle('active', isEraser);
+        document.getElementById('btn-undo').disabled = (strokes.length === 0);
+
+        var swatches = document.querySelectorAll('#color-palette button.swatch-btn');
+        for (var i = 0; i < swatches.length; i++) {
+          var isSelected = !isEraser && swatches[i].getAttribute('data-color') === penColor;
+          swatches[i].classList.toggle('active', isSelected);
+          swatches[i].setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+        }
+      }
+
+      function renderColorPalette() {
+        var container = document.getElementById('color-palette');
+        if (!container) return;
+        container.innerHTML = '';
+        for (var i = 0; i < PEN_COLORS.length; i++) {
+          (function (c) {
+            var btn = document.createElement('button');
+            btn.className = 'swatch-btn';
+            btn.setAttribute('data-color', c.value);
+            btn.setAttribute('aria-label', 'Color ' + c.name);
+            btn.title = c.name;
+
+            var fill = document.createElement('span');
+            fill.className = 'swatch-fill';
+            fill.style.backgroundColor = c.value;
+            btn.appendChild(fill);
+
+            btn.addEventListener('click', function () {
+              isEraser = false;
+              penColor = c.value;
+              updatePenButtons();
+            });
+            container.appendChild(btn);
+          })(PEN_COLORS[i]);
+        }
+      }
+
+      function drawStrokeSegment(ctx, stroke, p1, p2, w, h) {
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        if (stroke.tool === 'eraser') {
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.strokeStyle = 'rgba(0,0,0,1)';
+          ctx.lineWidth = stroke.width;
+          ctx.beginPath();
+          ctx.moveTo(p1.x * w, p1.y * h);
+          ctx.lineTo(p2.x * w, p2.y * h);
+          ctx.stroke();
+          ctx.restore();
+          return;
+        }
+
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = stroke.color || '#000000';
+        ctx.fillStyle = stroke.color || '#000000';
+        var brush = stroke.brush || 'marker';
+
+        if (brush === 'pencil') {
+          ctx.globalAlpha = 0.65;
+          ctx.lineWidth = Math.max(1, stroke.width * 0.7);
+          ctx.beginPath();
+          ctx.moveTo(p1.x * w, p1.y * h);
+          ctx.lineTo(p2.x * w, p2.y * h);
+          ctx.stroke();
+        } else if (brush === 'brush') {
+          var pressure = (typeof p2.p === 'number' && p2.p > 0) ? p2.p : 0.5;
+          var factor = 0.35 + (pressure * 1.45);
+          ctx.lineWidth = Math.max(1, stroke.width * factor);
+          ctx.beginPath();
+          ctx.moveTo(p1.x * w, p1.y * h);
+          ctx.lineTo(p2.x * w, p2.y * h);
+          ctx.stroke();
+        } else if (brush === 'crayon') {
+          ctx.globalAlpha = 0.55;
+          var baseW = Math.max(2, stroke.width * 1.25);
+          ctx.lineWidth = baseW;
+          ctx.beginPath();
+          ctx.moveTo(p1.x * w, p1.y * h);
+          ctx.lineTo(p2.x * w, p2.y * h);
+          ctx.stroke();
+
+          // Textured rough edge dots
+          var dx = (p2.x - p1.x) * w;
+          var dy = (p2.y - p1.y) * h;
+          var dist = Math.sqrt(dx * dx + dy * dy);
+          var steps = Math.max(1, Math.min(8, Math.floor(dist / 3)));
+          for (var s = 0; s < steps; s++) {
+            var t = s / steps;
+            var jx = Math.sin((p1.x + t) * 999.1 + s) * (baseW * 0.45);
+            var jy = Math.cos((p1.y + t) * 888.7 + s) * (baseW * 0.45);
+            ctx.beginPath();
+            ctx.arc(p1.x * w + dx * t + jx, p1.y * h + dy * t + jy, Math.max(0.8, baseW * 0.18), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else {
+          // Marker (solid, round)
+          ctx.globalAlpha = 1;
+          ctx.lineWidth = stroke.width;
+          ctx.beginPath();
+          ctx.moveTo(p1.x * w, p1.y * h);
+          ctx.lineTo(p2.x * w, p2.y * h);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function drawSingleStroke(ctx, stroke, w, h) {
+        if (!stroke || !stroke.points || stroke.points.length === 0) return;
+        var pts = stroke.points;
+        if (pts.length === 1) {
+          drawStrokeSegment(ctx, stroke, pts[0], { x: pts[0].x + 0.0001, y: pts[0].y + 0.0001, p: pts[0].p }, w, h);
+        } else {
+          for (var j = 1; j < pts.length; j++) {
+            drawStrokeSegment(ctx, stroke, pts[j - 1], pts[j], w, h);
+          }
+        }
+      }
+
+      function redrawAllStrokes(canvas) {
+        if (!canvas) return;
+        var ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (var i = 0; i < strokes.length; i++) {
+          drawSingleStroke(ctx, strokes[i], canvas.width, canvas.height);
+        }
+      }
+
+      function resizeAndRedrawCanvas() {
+        var canvas = getActiveCanvas();
+        if (!canvas) return;
+        var parent = canvas.parentElement;
+        if (!parent) return;
+        var rect = parent.getBoundingClientRect();
+        var w = Math.max(1, Math.floor(rect.width));
+        var h = Math.max(1, Math.floor(rect.height));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        redrawAllStrokes(canvas);
+      }
+
+      function clearStrokesOnly() {
+        strokes = [];
+        activeStroke = null;
+        activePointerId = null;
+      }
+
+      function bindCanvasEvents(canvas) {
+        function getNormPoint(evt) {
+          var rect = canvas.getBoundingClientRect();
+          return {
+            x: (evt.clientX - rect.left) / (rect.width || 1),
+            y: (evt.clientY - rect.top) / (rect.height || 1),
+            p: (typeof evt.pressure === 'number' && evt.pressure > 0) ? evt.pressure : 0.5
+          };
+        }
+
+        canvas.addEventListener('pointerdown', function (evt) {
+          if (penOnly && evt.pointerType !== 'pen') return;
+          if (activePointerId !== null) return;
+          activePointerId = evt.pointerId;
+          try {
+            canvas.setPointerCapture(evt.pointerId);
+          } catch (e) {}
+
+          var pt = getNormPoint(evt);
+          var width = isEraser ? PEN_WIDTHS[penSizeKey] * 4 : PEN_WIDTHS[penSizeKey];
+          activeStroke = {
+            tool: isEraser ? 'eraser' : 'pen',
+            brush: brushType,
+            color: penColor,
+            width: width,
+            points: [pt]
+          };
+          strokes.push(activeStroke);
+          var ctx = canvas.getContext('2d');
+          drawSingleStroke(ctx, activeStroke, canvas.width, canvas.height);
+          updatePenButtons();
+          evt.preventDefault();
+        });
+
+        canvas.addEventListener('pointermove', function (evt) {
+          if (penOnly && evt.pointerType !== 'pen') return;
+          if (!activeStroke || evt.pointerId !== activePointerId) return;
+          var pt = getNormPoint(evt);
+          var pts = activeStroke.points;
+          var last = pts[pts.length - 1];
+          pts.push(pt);
+
+          var ctx = canvas.getContext('2d');
+          drawStrokeSegment(ctx, activeStroke, last, pt, canvas.width, canvas.height);
+          evt.preventDefault();
+        });
+
+        function finishStroke(evt) {
+          if (evt.pointerId !== activePointerId) return;
+          activeStroke = null;
+          activePointerId = null;
+          try {
+            canvas.releasePointerCapture(evt.pointerId);
+          } catch (e) {}
+          updatePenButtons();
+        }
+
+        canvas.addEventListener('pointerup', finishStroke);
+        canvas.addEventListener('pointercancel', finishStroke);
+      }
+
+      function handleSaveDrawing() {
+        var src = getActiveCanvas();
+        if (!src) return;
         try {
-          var data = {};
-          data[STORAGE_KEYS.records] = getRecords();
-          data[STORAGE_KEYS.refs] = getRefs();
-          data[STORAGE_KEYS.filter] = getFilter();
-          data[STORAGE_KEYS.todaySwap] = readJSON(STORAGE_KEYS.todaySwap, null);
+          var out = document.createElement('canvas');
+          out.width = src.width;
+          out.height = src.height;
+          var octx = out.getContext('2d');
+          octx.fillStyle = '#ffffff';
+          octx.fillRect(0, 0, out.width, out.height);
+          octx.drawImage(src, 0, 0);
 
+          var item = library[currentIndex];
+          var safeName = (item ? item.name : 'sketch').replace(/[^a-zA-Z0-9_-]+/g, '_');
+          var filename = 'copybook-' + safeName + '-' + getCompactDateStr() + '.png';
+          var link = document.createElement('a');
+          link.download = filename;
+          link.href = out.toDataURL('image/png');
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showMessage('practice-status', 'Saved drawing as ' + filename);
+        } catch (e) {
+          showMessage('practice-status', 'Could not save drawing.');
+        }
+      }
+
+      // ==========================================
+      // 8. Backup & Restore
+      // ==========================================
+      function handleExportBackup() {
+        hideMessage('backup-status');
+        try {
           var payload = {
             version: BACKUP_VERSION,
             exportedAt: new Date().toISOString(),
-            data: data
+            images: library
           };
-
           var jsonStr = JSON.stringify(payload);
           var blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
           var url = URL.createObjectURL(blob);
-          var filename = 'eink-sketch-backup-' + getCompactDateStr() + '.json';
+          var filename = 'eink-copybook-backup-' + getCompactDateStr() + '.json';
 
-          var a = document.createElement('a');
-          a.href = url;
-          a.download = filename;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
+          var link = document.createElement('a');
+          link.href = url;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
           URL.revokeObjectURL(url);
 
-          showBackupStatus('Started downloading backup file: ' + filename, false);
-        } catch (err) {
-          showBackupStatus('Failed to export backup. Please try again.', false);
+          showMessage('backup-status', 'Exported ' + library.length + ' image' + (library.length === 1 ? '' : 's') + ' to ' + filename);
+        } catch (e) {
+          showMessage('backup-status', 'Failed to export backup.');
         }
       }
 
-      function handleImportFileSelected(file) {
-        if (!file) return;
-        hideBackupStatus();
-        pendingBackupData = null;
-        document.getElementById('backup-preview-box').classList.add('hidden');
-
+      function handleImportBackup(file) {
+        hideMessage('backup-status');
         var reader = new FileReader();
         reader.onload = function (evt) {
           try {
-            var parsed = JSON.parse(evt.target.result);
-            if (!parsed || typeof parsed !== 'object') {
-              showBackupStatus('Validation failed: invalid backup file format.', false);
+            var data = JSON.parse(evt.target.result);
+            if (!data || data.version !== BACKUP_VERSION || !Array.isArray(data.images)) {
+              showMessage('backup-status', 'Invalid backup file format.');
               return;
             }
-            if (parsed.version !== BACKUP_VERSION) {
-              showBackupStatus('Validation failed: version mismatch or not exported from this app.', false);
-              return;
+            var added = 0;
+            var skipped = 0;
+            for (var i = 0; i < data.images.length; i++) {
+              var img = data.images[i];
+              if (!img || typeof img.name !== 'string' || typeof img.dataUrl !== 'string') {
+                continue;
+              }
+              var size = typeof img.size === 'number' ? img.size : img.dataUrl.length;
+              if (hasDuplicate(img.name, size)) {
+                skipped++;
+              } else {
+                library.push({
+                  id: img.id || ('imp_' + Date.now() + '_' + i),
+                  name: img.name,
+                  dataUrl: img.dataUrl,
+                  size: size,
+                  createdAt: img.createdAt || Date.now()
+                });
+                added++;
+              }
             }
-            if (!parsed.data || typeof parsed.data !== 'object') {
-              showBackupStatus('Validation failed: backup file is missing data.', false);
+
+            if (!saveLibrary()) {
+              showMessage('backup-status', 'Browser storage is full. Could not save all imported images.');
               return;
             }
 
-            var incomingRecords = parsed.data[STORAGE_KEYS.records];
-            var incomingRefs = parsed.data[STORAGE_KEYS.refs];
-            var recordCount = Array.isArray(incomingRecords) ? incomingRecords.length : 0;
-            var refCount = (incomingRefs && typeof incomingRefs === 'object') ? Object.keys(incomingRefs).length : 0;
-
-            pendingBackupData = parsed.data;
-            document.getElementById('backup-preview-text').textContent =
-              'This backup contains ' + recordCount + ' drawing record' + (recordCount === 1 ? '' : 's') +
-              ' and ' + refCount + ' reference image' + (refCount === 1 ? '' : 's') + '. Merge and import?';
-            document.getElementById('backup-preview-box').classList.remove('hidden');
-          } catch (err) {
-            showBackupStatus('Failed to parse file. Please make sure it is a valid JSON backup file.', false);
+            showMessage(
+              'backup-status',
+              'Imported ' + added + ' image' + (added === 1 ? '' : 's') +
+              (skipped > 0 ? ' (skipped ' + skipped + ' duplicate' + (skipped === 1 ? '' : 's') + ').' : '.')
+            );
+          } catch (e) {
+            showMessage('backup-status', 'Failed to parse backup file. Make sure it is a valid JSON file.');
           }
         };
         reader.onerror = function () {
-          showBackupStatus('Failed to read file. Please try again.', false);
+          showMessage('backup-status', 'Failed to read backup file.');
         };
         reader.readAsText(file, 'utf-8');
       }
 
-      function handleConfirmBackupImport() {
-        if (!pendingBackupData) return;
-
-        try {
-          var incomingRecords = pendingBackupData[STORAGE_KEYS.records];
-          var mergedRecords = getRecords().slice();
-          var existingMap = {};
-          for (var i = 0; i < mergedRecords.length; i++) {
-            existingMap[mergedRecords[i].date + '_' + mergedRecords[i].topicId] = true;
-          }
-
-          var importedRecordCount = 0;
-          if (Array.isArray(incomingRecords)) {
-            for (var j = 0; j < incomingRecords.length; j++) {
-              var rec = incomingRecords[j];
-              if (rec && rec.date && rec.topicId !== undefined && rec.title) {
-                var key = rec.date + '_' + rec.topicId;
-                if (!existingMap[key]) {
-                  existingMap[key] = true;
-                  mergedRecords.push({
-                    date: rec.date,
-                    topicId: rec.topicId,
-                    title: rec.title
-                  });
-                  importedRecordCount++;
-                }
-              }
-            }
-          }
-
-          var incomingRefs = pendingBackupData[STORAGE_KEYS.refs];
-          var mergedRefs = getRefs();
-          var importedRefCount = 0;
-          if (incomingRefs && typeof incomingRefs === 'object') {
-            var refKeys = Object.keys(incomingRefs);
-            for (var k = 0; k < refKeys.length; k++) {
-              var rk = refKeys[k];
-              if (typeof incomingRefs[rk] === 'string' && incomingRefs[rk].indexOf('data:image/') === 0) {
-                mergedRefs[rk] = incomingRefs[rk];
-                importedRefCount++;
-              }
-            }
-          }
-
-          var okRecords = writeJSON(STORAGE_KEYS.records, mergedRecords);
-          var okRefs = writeJSON(STORAGE_KEYS.refs, mergedRefs);
-
-          if (pendingBackupData[STORAGE_KEYS.filter]) {
-            var fVal = pendingBackupData[STORAGE_KEYS.filter];
-            if (fVal === 'Easy' || fVal === 'Just right' || fVal === 'A little challenge' || fVal === 'All') {
-              setFilter(fVal);
-            } else if (fVal === '轻松') {
-              setFilter('Easy');
-            } else if (fVal === '刚刚好') {
-              setFilter('Just right');
-            } else if (fVal === '挑战一点') {
-              setFilter('A little challenge');
-            } else if (fVal === '全部') {
-              setFilter('All');
-            }
-          }
-
-          if (pendingBackupData[STORAGE_KEYS.todaySwap] !== undefined) {
-            if (pendingBackupData[STORAGE_KEYS.todaySwap] === null) {
-              try { localStorage.removeItem(STORAGE_KEYS.todaySwap); } catch (e) {}
-            } else {
-              writeJSON(STORAGE_KEYS.todaySwap, pendingBackupData[STORAGE_KEYS.todaySwap]);
-            }
-          }
-
-          pendingBackupData = null;
-          document.getElementById('backup-preview-box').classList.add('hidden');
-
-          if (!okRecords || !okRefs) {
-            showBackupStatus('Some data could not be saved: browser storage may be full.', true);
-            return;
-          }
-
-          showBackupStatus(
-            'Imported ' + importedRecordCount + ' record' + (importedRecordCount === 1 ? '' : 's') +
-            ' and ' + importedRefCount + ' reference image' + (importedRefCount === 1 ? '' : 's') + '.',
-            true
-          );
-        } catch (err) {
-          showBackupStatus('An error occurred during import. Existing data was not changed.', false);
-        }
-      }
-
       // ==========================================
-      // 8. Event Bindings
+      // 9. Event Wiring & Initialization
       // ==========================================
       function bindEvents() {
-        // Home buttons
-        document.getElementById('btn-start-today').addEventListener('click', function () {
-          openDrawView(getTodayTopic(), 'home');
+        // Library
+        var libFileInput = document.getElementById('library-file-input');
+        document.getElementById('btn-add-images').addEventListener('click', function () {
+          libFileInput.value = '';
+          libFileInput.click();
         });
-        document.getElementById('btn-swap-today').addEventListener('click', swapTodayTopic);
-        document.getElementById('btn-go-all').addEventListener('click', function () {
-          showView('all');
-        });
-        document.getElementById('btn-go-records').addEventListener('click', function () {
-          showView('records');
-        });
-        document.getElementById('btn-go-batch').addEventListener('click', function () {
-          hideBatchStatus();
-          showView('batch');
+        libFileInput.addEventListener('change', function () {
+          if (this.files && this.files.length > 0) {
+            handleAddImages(this.files);
+          }
         });
         document.getElementById('btn-go-backup').addEventListener('click', function () {
           showView('backup');
         });
 
-        // Backup & Restore buttons
-        document.getElementById('btn-backup-back').addEventListener('click', function () {
-          showView('home');
-        });
-        document.getElementById('btn-backup-done-home').addEventListener('click', function () {
-          showView('home');
-        });
-        document.getElementById('btn-backup-export').addEventListener('click', handleExportBackup);
-        var backupFileInput = document.getElementById('backup-file-input');
-        document.getElementById('btn-backup-import').addEventListener('click', function () {
-          backupFileInput.value = '';
-          backupFileInput.click();
-        });
-        backupFileInput.addEventListener('change', function () {
-          if (this.files && this.files[0]) {
-            handleImportFileSelected(this.files[0]);
+        // Rename dialog
+        document.getElementById('btn-rename-save').addEventListener('click', function () {
+          var newName = document.getElementById('rename-input').value.trim();
+          if (!newName || !renameTargetId) return;
+          for (var i = 0; i < library.length; i++) {
+            if (library[i].id === renameTargetId) {
+              library[i].name = newName;
+              break;
+            }
           }
+          saveLibrary();
+          renameTargetId = null;
+          document.getElementById('rename-box').classList.add('hidden');
+          renderLibrary();
         });
-        document.getElementById('btn-backup-confirm').addEventListener('click', handleConfirmBackupImport);
-        document.getElementById('btn-backup-cancel').addEventListener('click', function () {
-          pendingBackupData = null;
-          document.getElementById('backup-preview-box').classList.add('hidden');
-          showBackupStatus('Import canceled. Existing data was not changed.', false);
+        document.getElementById('btn-rename-cancel').addEventListener('click', function () {
+          renameTargetId = null;
+          document.getElementById('rename-box').classList.add('hidden');
         });
 
-        // Batch Import buttons
-        document.getElementById('btn-batch-back').addEventListener('click', function () {
-          if (!isBatchSaving) {
-            showView('home');
+        // Delete dialog
+        document.getElementById('btn-delete-confirm').addEventListener('click', function () {
+          if (!deleteTargetId) return;
+          var next = [];
+          for (var i = 0; i < library.length; i++) {
+            if (library[i].id !== deleteTargetId) {
+              next.push(library[i]);
+            }
           }
+          library = next;
+          saveLibrary();
+          deleteTargetId = null;
+          document.getElementById('delete-box').classList.add('hidden');
+          renderLibrary();
         });
-        document.getElementById('btn-batch-done-home').addEventListener('click', function () {
-          showView('home');
-        });
-        var batchFileInput = document.getElementById('batch-file-input');
-        document.getElementById('btn-batch-select').addEventListener('click', function () {
-          if (isBatchSaving) return;
-          batchFileInput.value = '';
-          batchFileInput.click();
-        });
-        batchFileInput.addEventListener('change', function () {
-          if (this.files && this.files.length > 0) {
-            handleBatchFilesSelected(this.files);
-          }
-        });
-        document.getElementById('btn-batch-save').addEventListener('click', handleBatchSaveAll);
-
-        // All Topics buttons
-        document.getElementById('btn-all-back').addEventListener('click', function () {
-          showView('home');
-        });
-        var filterBtns = document.querySelectorAll('#difficulty-filters .filter-btn');
-        for (var i = 0; i < filterBtns.length; i++) {
-          filterBtns[i].addEventListener('click', function () {
-            setFilter(this.getAttribute('data-diff'));
-            renderAllTopics();
-          });
-        }
-
-        // Copying Mode buttons
-        document.getElementById('btn-draw-back').addEventListener('click', function () {
-          showView(previousView || 'home');
-        });
-        document.getElementById('btn-draw-done').addEventListener('click', handleDoneDrawing);
-        document.getElementById('btn-done-go-home').addEventListener('click', function () {
-          showView('home');
+        document.getElementById('btn-delete-cancel').addEventListener('click', function () {
+          deleteTargetId = null;
+          document.getElementById('delete-box').classList.add('hidden');
         });
 
-        // Upload & Delete Reference Image
-        var fileInput = document.getElementById('ref-file-input');
-        document.getElementById('btn-upload-ref').addEventListener('click', function () {
-          fileInput.value = '';
-          fileInput.click();
+        // Practice navigation
+        document.getElementById('btn-practice-back').addEventListener('click', function () {
+          showView('library');
         });
-        fileInput.addEventListener('change', function () {
-          if (this.files && this.files[0]) {
-            handleFileUpload(this.files[0]);
+        document.getElementById('btn-prev-page').addEventListener('click', function () {
+          if (currentIndex > 0) {
+            currentIndex--;
+            resetPageTransforms();
+            clearStrokesOnly();
+            hideMessage('practice-status');
+            renderPractice();
           }
         });
-        document.getElementById('btn-delete-ref').addEventListener('click', function () {
-          if (!currentTopic) return;
-          var refs = getRefs();
-          delete refs[String(currentTopic.id)];
-          writeJSON(STORAGE_KEYS.refs, refs);
-          currentZoomIndex = 0;
-          renderDrawView();
+        document.getElementById('btn-next-page').addEventListener('click', function () {
+          if (currentIndex < library.length - 1) {
+            currentIndex++;
+            resetPageTransforms();
+            clearStrokesOnly();
+            hideMessage('practice-status');
+            renderPractice();
+          }
         });
 
-        // Zoom buttons
-        document.getElementById('btn-zoom-in').addEventListener('click', function () {
-          if (currentZoomIndex < ZOOM_LEVELS.length - 1) {
-            currentZoomIndex++;
-            applyZoom();
+        // Mode switch
+        document.getElementById('btn-mode-trace').addEventListener('click', function () {
+          if (practiceMode !== 'trace') {
+            practiceMode = 'trace';
+            renderPractice();
           }
+        });
+        document.getElementById('btn-mode-side').addEventListener('click', function () {
+          if (practiceMode !== 'side') {
+            practiceMode = 'side';
+            renderPractice();
+          }
+        });
+
+        // Reference controls
+        document.getElementById('btn-opacity-minus').addEventListener('click', function () {
+          if (opacityIndex > 0) {
+            opacityIndex--;
+            renderPractice();
+          }
+        });
+        document.getElementById('btn-opacity-plus').addEventListener('click', function () {
+          if (opacityIndex < OPACITY_STEPS.length - 1) {
+            opacityIndex++;
+            renderPractice();
+          }
+        });
+        document.getElementById('btn-grid-toggle').addEventListener('click', function () {
+          showGrid = !showGrid;
+          renderPractice();
         });
         document.getElementById('btn-zoom-out').addEventListener('click', function () {
-          if (currentZoomIndex > 0) {
-            currentZoomIndex--;
-            applyZoom();
+          if (zoomIndex > 0) {
+            zoomIndex--;
+            renderPractice();
           }
         });
-        document.getElementById('btn-zoom-reset').addEventListener('click', function () {
-          currentZoomIndex = 0;
-          applyZoom();
+        document.getElementById('btn-zoom-in').addEventListener('click', function () {
+          if (zoomIndex < ZOOM_LEVELS.length - 1) {
+            zoomIndex++;
+            renderPractice();
+          }
+        });
+        document.getElementById('btn-flip-h').addEventListener('click', function () {
+          flipH = !flipH;
+          renderPractice();
+        });
+        document.getElementById('btn-rotate').addEventListener('click', function () {
+          rotation = (rotation + 90) % 360;
+          renderPractice();
         });
 
-        // Step navigation
-        document.getElementById('btn-step-prev').addEventListener('click', function () {
-          if (currentStepIndex > 0) {
-            currentStepIndex--;
-            renderStep();
+        // Pen tools
+        document.getElementById('btn-pen-only').addEventListener('click', function () {
+          penOnly = !penOnly;
+          updatePenButtons();
+        });
+        document.getElementById('btn-brush-pencil').addEventListener('click', function () {
+          isEraser = false;
+          brushType = 'pencil';
+          updatePenButtons();
+        });
+        document.getElementById('btn-brush-marker').addEventListener('click', function () {
+          isEraser = false;
+          brushType = 'marker';
+          updatePenButtons();
+        });
+        document.getElementById('btn-brush-brush').addEventListener('click', function () {
+          isEraser = false;
+          brushType = 'brush';
+          updatePenButtons();
+        });
+        document.getElementById('btn-brush-crayon').addEventListener('click', function () {
+          isEraser = false;
+          brushType = 'crayon';
+          updatePenButtons();
+        });
+        document.getElementById('btn-pen-thin').addEventListener('click', function () {
+          isEraser = false;
+          penSizeKey = 'thin';
+          updatePenButtons();
+        });
+        document.getElementById('btn-pen-med').addEventListener('click', function () {
+          isEraser = false;
+          penSizeKey = 'medium';
+          updatePenButtons();
+        });
+        document.getElementById('btn-pen-thick').addEventListener('click', function () {
+          isEraser = false;
+          penSizeKey = 'thick';
+          updatePenButtons();
+        });
+        document.getElementById('btn-eraser').addEventListener('click', function () {
+          isEraser = !isEraser;
+          updatePenButtons();
+        });
+        document.getElementById('btn-undo').addEventListener('click', function () {
+          if (strokes.length > 0) {
+            strokes.pop();
+            redrawAllStrokes(getActiveCanvas());
+            updatePenButtons();
           }
         });
-        document.getElementById('btn-step-next').addEventListener('click', function () {
-          if (currentTopic && currentStepIndex < currentTopic.steps.length - 1) {
-            currentStepIndex++;
-            renderStep();
+        document.getElementById('btn-clear').addEventListener('click', function () {
+          clearStrokesOnly();
+          redrawAllStrokes(getActiveCanvas());
+          updatePenButtons();
+        });
+        document.getElementById('btn-save-drawing').addEventListener('click', handleSaveDrawing);
+
+        // Backup & Restore
+        document.getElementById('btn-backup-back').addEventListener('click', function () {
+          showView('library');
+        });
+        document.getElementById('btn-export-backup').addEventListener('click', handleExportBackup);
+        var backupInput = document.getElementById('backup-file-input');
+        document.getElementById('btn-import-backup').addEventListener('click', function () {
+          backupInput.value = '';
+          backupInput.click();
+        });
+        backupInput.addEventListener('change', function () {
+          if (this.files && this.files[0]) {
+            handleImportBackup(this.files[0]);
           }
         });
 
-        // My Records buttons
-        document.getElementById('btn-records-back').addEventListener('click', function () {
-          showView('home');
+        // Canvas pointer events
+        bindCanvasEvents(document.getElementById('trace-canvas'));
+        bindCanvasEvents(document.getElementById('side-canvas'));
+
+        // Handle resize / orientation change
+        window.addEventListener('resize', function () {
+          if (document.getElementById('view-practice').classList.contains('active')) {
+            resizeAndRedrawCanvas();
+          }
         });
       }
 
-      // Initialize app
+      loadLibrary();
+      migrateLegacyImages();
+      renderColorPalette();
       bindEvents();
-      renderHome();
+      renderLibrary();
     })();
   </script>
 </body>
