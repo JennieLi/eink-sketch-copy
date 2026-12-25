@@ -28,8 +28,8 @@
       --radius-inner: 10px;
       --radius-btn: 10px;
       --radius-panel: 14px;
-      --nav-height: 70px;
-      --rail-width: 74px;
+      --nav-height: 76px;
+      --rail-width: 88px;
     }
 
     /* Reset & e-ink friendly zero-animation defaults */
@@ -330,7 +330,7 @@
       position: relative;
       flex: 1 1 0;
       max-width: 240px;
-      min-height: 60px;
+      min-height: 66px;
       padding: 8px 10px;
       border: none;
       border-radius: 0;
@@ -1042,7 +1042,7 @@
 
     @media (max-width: 480px) {
       :root {
-        --rail-width: 66px;
+        --rail-width: 78px;
       }
     }
 
@@ -1052,15 +1052,15 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 5px;
       width: 100%;
-      min-height: 64px;
-      padding: 8px 2px;
+      min-height: 76px;
+      padding: 10px 4px;
       border: 1px solid transparent;
       border-radius: 10px;
       background-color: transparent;
       color: var(--text);
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
       line-height: 1.1;
       white-space: nowrap;
@@ -1094,30 +1094,30 @@
       flex-shrink: 0;
     }
 
+    .tb-pen-preview {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 1px;
+      pointer-events: none;
+    }
+
     .tb-color-dot {
       display: block;
-      width: 24px;
-      height: 24px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
-      border: 1.5px solid #666666;
+      border: 1.5px solid #555555;
       background-color: #000000;
       pointer-events: none;
     }
 
-    .tb-size-slot {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 26px;
-      height: 26px;
-      pointer-events: none;
-    }
-
-    .tb-size-dot {
+    .tb-width-pill {
       display: block;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
+      width: 20px;
+      height: 4px;
+      border-radius: 999px;
       background-color: var(--text);
       pointer-events: none;
     }
@@ -2000,39 +2000,24 @@
           <button id="btn-mode-trace" class="active" role="tab">Trace</button>
           <button id="btn-mode-side" role="tab">Side-by-Side</button>
         </div>
-
-        <button id="btn-save-drawing" class="top-action-btn primary" aria-label="Save drawing">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
-            <polyline points="17 21 17 13 7 13 7 21"></polyline>
-            <polyline points="7 3 7 8 15 8"></polyline>
-          </svg>
-          Save
-        </button>
       </div>
 
       <!-- Practice Body: Left Vertical Toolbar + Drawing Workspace -->
       <div class="practice-body">
         <aside class="side-toolbar" aria-label="Drawing tools">
-          <button id="btn-tb-brush" class="rail-btn" aria-label="Brush settings">
+          <button id="btn-tb-pen" class="rail-btn" aria-label="Pen settings">
             <span id="tb-brush-icon">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path></svg>
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path></svg>
             </span>
-            <span>Brush</span>
-          </button>
-
-          <button id="btn-tb-color" class="rail-btn" aria-label="Color settings">
-            <span id="tb-color-dot" class="tb-color-dot"></span>
-            <span>Color</span>
-          </button>
-
-          <button id="btn-tb-size" class="rail-btn" aria-label="Line width and pressure">
-            <span class="tb-size-slot"><span id="tb-size-dot" class="tb-size-dot"></span></span>
-            <span>Size</span>
+            <span>Pen</span>
+            <span class="tb-pen-preview" aria-hidden="true">
+              <span id="tb-color-dot" class="tb-color-dot"></span>
+              <span id="tb-width-pill" class="tb-width-pill"></span>
+            </span>
           </button>
 
           <button id="btn-eraser" class="rail-btn" aria-label="Eraser" aria-pressed="false">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
               <path d="M20 20H7L3 16c-.6-.6-.6-1.5 0-2.1L13.1 3.8c.6-.6 1.5-.6 2.1 0l5 5c.6.6.6 1.5 0 2.1L11 20"></path>
               <path d="M6 11l7 7"></path>
             </svg>
@@ -2042,7 +2027,7 @@
           <div class="rail-divider" role="separator"></div>
 
           <button id="btn-undo" class="rail-btn" aria-label="Undo" disabled>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M9 14L4 9l5-5"></path>
               <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
             </svg>
@@ -2050,7 +2035,7 @@
           </button>
 
           <button id="btn-redo" class="rail-btn" aria-label="Redo" disabled>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M15 14l5-5-5-5"></path>
               <path d="M4 20v-7a4 4 0 0 1 4-4h12"></path>
             </svg>
@@ -2060,7 +2045,7 @@
           <div class="rail-divider" role="separator"></div>
 
           <button id="btn-tb-style" class="rail-btn" aria-label="Reference style">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="3" width="18" height="18" rx="3"></rect>
               <circle cx="8.5" cy="8.5" r="1.5"></circle>
               <path d="M21 15l-5-5L5 21"></path>
@@ -2069,7 +2054,7 @@
           </button>
 
           <button id="btn-tb-more" class="rail-btn" aria-label="More settings">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
               <line x1="4" y1="7" x2="20" y2="7"></line>
               <line x1="4" y1="12" x2="20" y2="12"></line>
               <line x1="4" y1="17" x2="20" y2="17"></line>
@@ -2147,19 +2132,19 @@
               <div class="panel-section-label">Pen Type</div>
               <div class="brush-row">
                 <button id="btn-brush-pencil" class="brush-choice">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>
                   <span>Pencil</span>
                 </button>
                 <button id="btn-brush-marker" class="brush-choice active">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path></svg>
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path></svg>
                   <span>Marker</span>
                 </button>
                 <button id="btn-brush-brush" class="brush-choice">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.06 11.9l8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"></path><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"></path></svg>
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.06 11.9l8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"></path><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"></path></svg>
                   <span>Brush</span>
                 </button>
                 <button id="btn-brush-crayon" class="brush-choice">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-11 11H3v-6L14 4z"></path><path d="M11 7l6 6"></path></svg>
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-11 11H3v-6L14 4z"></path><path d="M11 7l6 6"></path></svg>
                   <span>Crayon</span>
                 </button>
               </div>
@@ -2364,6 +2349,14 @@
                 <div class="more-row-sub">Current angle: <strong id="rotate-state">0°</strong></div>
               </div>
               <button id="btn-rotate" class="more-ctrl-btn">Rotate 90°</button>
+            </div>
+
+            <div class="more-row">
+              <div class="more-row-text">
+                <div class="more-row-title">Save My Drawing</div>
+                <div class="more-row-sub">Save version to My Drawings or download PNG</div>
+              </div>
+              <button id="btn-save-drawing" class="more-ctrl-btn primary">Save</button>
             </div>
 
             <div class="more-row">
@@ -2606,7 +2599,7 @@
     <!-- Bottom Navigation Bar (3 large labeled tabs) -->
     <nav id="bottom-nav" class="bottom-nav" aria-label="Main navigation">
       <button id="nav-library" class="nav-tab active" aria-current="page">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="3" width="7" height="7" rx="1"></rect>
           <rect x="14" y="3" width="7" height="7" rx="1"></rect>
           <rect x="3" y="14" width="7" height="7" rx="1"></rect>
@@ -2615,7 +2608,7 @@
         <span>Library</span>
       </button>
       <button id="nav-drawings" class="nav-tab">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="3" width="18" height="18" rx="2"></rect>
           <circle cx="8.5" cy="8.5" r="1.5"></circle>
           <path d="M21 15l-5-5L5 21"></path>
@@ -2623,7 +2616,7 @@
         <span>My Drawings</span>
       </button>
       <button id="nav-settings" class="nav-tab">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3"></circle>
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
         </svg>
@@ -2687,10 +2680,10 @@
         crayon: 'Crayon'
       };
       var BRUSH_ICON_SVGS = {
-        pencil: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>',
-        marker: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path></svg>',
-        brush: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.06 11.9l8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"></path><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"></path></svg>',
-        crayon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-11 11H3v-6L14 4z"></path><path d="M11 7l6 6"></path></svg>'
+        pencil: '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path></svg>',
+        marker: '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path></svg>',
+        brush: '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.06 11.9l8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"></path><path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"></path></svg>',
+        crayon: '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4l6 6-11 11H3v-6L14 4z"></path><path d="M11 7l6 6"></path></svg>'
       };
       var PRESET_COLORS = [
         { name: 'Black', value: '#000000' },
@@ -4062,10 +4055,6 @@
         emptyEl.classList.add('hidden');
         grid.classList.remove('hidden');
 
-        thumbReqToken++;
-        var localToken = thumbReqToken;
-        var queue = [];
-
         for (var i = 0; i < library.length; i++) {
           (function (idx, item) {
             var card = document.createElement('div');
@@ -4080,23 +4069,7 @@
             imgEl.className = 'lib-thumb';
             imgEl.alt = item.name;
             imgEl.draggable = false;
-
-            var style = normalizeStyle(item.style);
-            var enhance = normalizePercent(item.enhance, DEFAULT_ENHANCE);
-            var lineStr = normalizePercent(item.lineStrength, DEFAULT_LINE_STRENGTH);
-            var thresh = normalizeThreshold(item.lineThreshold);
-            var tKey = 'thumb|' + item.id + '|' + style + '|e' + enhance;
-            if (style === 'color-sketch' || style === 'line-sketch') tKey += '|l' + lineStr;
-            if (style === 'line-sketch') tKey += '|t' + thresh;
-
-            if (style === 'original' && enhance === 0) {
-              imgEl.src = item.dataUrl;
-            } else if (styleCache[tKey]) {
-              imgEl.src = styleCache[tKey];
-            } else {
-              imgEl.src = item.dataUrl;
-              queue.push({ item: item, imgEl: imgEl, style: style, enhance: enhance, lineStr: lineStr, thresh: thresh });
-            }
+            imgEl.src = item.dataUrl;
 
             frame.appendChild(imgEl);
             thumbBtn.appendChild(frame);
@@ -4150,24 +4123,6 @@
             card.appendChild(actionsRow);
             grid.appendChild(card);
           })(i, library[i]);
-        }
-
-        var qi = 0;
-        var processNextThumb = function () {
-          if (localToken !== thumbReqToken || qi >= queue.length) return;
-          var job = queue[qi++];
-          processImageStyle(job.item, job.style, job.thresh, job.enhance, job.lineStr, MAX_THUMB_EDGE_PX, function (err, outUrl) {
-            if (localToken !== thumbReqToken) return;
-            if (!err && outUrl) {
-              job.imgEl.src = outUrl;
-            }
-            if (qi < queue.length) {
-              setTimeout(processNextThumb, 12);
-            }
-          });
-        };
-        if (queue.length > 0) {
-          setTimeout(processNextThumb, 12);
         }
       }
 
@@ -4696,25 +4651,24 @@
       }
 
       function updateToolbarButtons() {
-        var btnBrush = document.getElementById('btn-tb-brush');
+        var btnPen = document.getElementById('btn-tb-pen');
         var iconSpan = document.getElementById('tb-brush-icon');
         if (iconSpan && BRUSH_ICON_SVGS[brushType]) {
           iconSpan.innerHTML = BRUSH_ICON_SVGS[brushType];
         }
-        btnBrush.setAttribute('title', BRUSH_LABELS[brushType] || 'Marker');
-        btnBrush.setAttribute('aria-label', 'Brush: ' + (BRUSH_LABELS[brushType] || 'Marker'));
-        setClass(btnBrush, 'active', (activePanel === 'pen' && activePenSection === 'brush') || (activePanel === null && !isEraser));
+        btnPen.setAttribute('title', (BRUSH_LABELS[brushType] || 'Marker') + ' · ' + penWidth + ' px');
+        btnPen.setAttribute('aria-label', 'Pen: ' + (BRUSH_LABELS[brushType] || 'Marker') + ', ' + penWidth + ' px');
+        setClass(btnPen, 'active', activePanel === 'pen' || (activePanel === null && !isEraser));
 
-        var btnColor = document.getElementById('btn-tb-color');
-        setClass(btnColor, 'active', activePanel === 'pen' && activePenSection === 'color');
-        document.getElementById('tb-color-dot').style.backgroundColor = penColor;
+        var colorDot = document.getElementById('tb-color-dot');
+        if (colorDot) colorDot.style.backgroundColor = penColor;
 
-        var btnSize = document.getElementById('btn-tb-size');
-        setClass(btnSize, 'active', activePanel === 'pen' && activePenSection === 'size');
-        var dotSize = clamp(Math.round(4 + (penWidth / MAX_PEN_WIDTH) * 20), 4, 24);
-        var sizeDot = document.getElementById('tb-size-dot');
-        sizeDot.style.width = dotSize + 'px';
-        sizeDot.style.height = dotSize + 'px';
+        var widthPill = document.getElementById('tb-width-pill');
+        if (widthPill) {
+          var pillH = clamp(Math.round(2 + (penWidth / MAX_PEN_WIDTH) * 8), 2, 10);
+          widthPill.style.height = pillH + 'px';
+          widthPill.style.backgroundColor = penColor;
+        }
 
         var btnEraser = document.getElementById('btn-eraser');
         setClass(btnEraser, 'active', isEraser);
@@ -6417,14 +6371,8 @@
         document.getElementById('btn-save-result-close').addEventListener('click', closeAllPanels);
 
         // Left vertical toolbar
-        document.getElementById('btn-tb-brush').addEventListener('click', function () {
+        document.getElementById('btn-tb-pen').addEventListener('click', function () {
           openPanel('pen', 'brush');
-        });
-        document.getElementById('btn-tb-color').addEventListener('click', function () {
-          openPanel('pen', 'color');
-        });
-        document.getElementById('btn-tb-size').addEventListener('click', function () {
-          openPanel('pen', 'size');
         });
         document.getElementById('btn-eraser').addEventListener('click', function () {
           closeAllPanels();
